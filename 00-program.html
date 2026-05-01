@@ -1,0 +1,957 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Project Shepherd — Three-Approach Program Plan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --gfm-green: #02a95c;
+    --gfm-green-dark: #028b4d;
+    --gfm-green-deep: #016b3a;
+    --gfm-green-tint: #e8f8f0;
+    --gfm-green-mid: #b9ebd1;
+    --ink: #1a2332;
+    --ink-soft: #3a4250;
+    --muted: #6b7380;
+    --line: #e5e8ec;
+    --bg: #ffffff;
+    --bg-soft: #f7f8f9;
+    --warn: #f4a82a;
+    --warn-tint: #fff5e1;
+    --risk: #e14b4b;
+    --risk-tint: #fde8e8;
+    --gold: #d6a13a;
+    --gold-tint: #fbf3df;
+    --shadow-sm: 0 1px 2px rgba(15, 23, 42, .04), 0 1px 3px rgba(15, 23, 42, .06);
+    --shadow-md: 0 4px 12px rgba(15, 23, 42, .06), 0 2px 4px rgba(15, 23, 42, .04);
+    --shadow-lg: 0 12px 32px rgba(15, 23, 42, .08), 0 4px 8px rgba(15, 23, 42, .04);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    color: var(--ink); background: var(--bg);
+    line-height: 1.6; -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--gfm-green-dark); }
+  .container { max-width: 1140px; margin: 0 auto; padding: 0 24px; }
+
+  /* Nav */
+  nav.top {
+    position: sticky; top: 0; z-index: 10;
+    background: rgba(255, 255, 255, .92);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--line);
+  }
+  nav.top .row { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 18px; color: var(--ink); text-decoration: none; }
+  .brand-mark {
+    width: 28px; height: 28px; border-radius: 8px;
+    background: var(--gfm-green);
+    display: grid; place-items: center; color: white; font-weight: 800; font-size: 14px;
+  }
+  .nav-links { display: flex; gap: 24px; font-size: 14px; }
+  .nav-links a { color: var(--ink-soft); text-decoration: none; font-weight: 500; }
+  .nav-links a:hover { color: var(--gfm-green-dark); }
+
+  /* Hero */
+  .hero {
+    background:
+      radial-gradient(60% 50% at 85% 0%, rgba(214,161,58,0.18), transparent 70%),
+      linear-gradient(180deg, var(--gfm-green-tint) 0%, #ffffff 100%);
+    padding: 80px 0 60px;
+    border-bottom: 1px solid var(--line);
+    position: relative; overflow: hidden;
+  }
+  .badge-row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: white; border: 1px solid var(--gfm-green-mid);
+    color: var(--gfm-green-dark);
+    padding: 6px 14px; border-radius: 999px;
+    font-size: 13px; font-weight: 600;
+  }
+  .badge.gold {
+    background: var(--gold-tint);
+    border-color: var(--gold);
+    color: #8a6914;
+  }
+  .badge-dot { width: 8px; height: 8px; border-radius: 999px; background: var(--gfm-green); }
+  .badge.gold .badge-dot { background: var(--gold); }
+  h1.hero-title {
+    font-size: clamp(40px, 6vw, 64px);
+    line-height: 1.04; font-weight: 800;
+    letter-spacing: -0.024em;
+    margin: 22px 0 18px;
+    color: var(--ink);
+  }
+  h1 .accent { color: var(--gfm-green-deep); }
+  .hero-sub {
+    font-size: 20px; color: var(--ink-soft);
+    max-width: 760px; margin: 0 0 36px;
+  }
+  .stat-row {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px; margin-bottom: 28px;
+  }
+  .stat {
+    background: white; border: 1px solid var(--line); border-radius: 16px;
+    padding: 20px 22px; box-shadow: var(--shadow-sm);
+  }
+  .stat-label { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+  .stat-value { font-size: 26px; font-weight: 800; color: var(--ink); margin-top: 6px; line-height: 1.2; }
+  .stat-meta { font-size: 13px; color: var(--muted); margin-top: 2px; }
+  .cta {
+    display: inline-flex; align-items: center; gap: 10px;
+    background: var(--gfm-green); color: white;
+    padding: 14px 28px; border-radius: 999px;
+    font-weight: 700; font-size: 16px; text-decoration: none;
+    box-shadow: 0 4px 12px rgba(2, 169, 92, .3);
+    transition: background .15s ease, transform .15s ease;
+  }
+  .cta:hover { background: var(--gfm-green-dark); transform: translateY(-1px); }
+  .cta-row { display: flex; gap: 14px; flex-wrap: wrap; }
+  .cta.secondary {
+    background: white; color: var(--ink); border: 1px solid var(--line);
+    box-shadow: var(--shadow-sm);
+  }
+  .cta.secondary:hover { background: var(--bg-soft); }
+
+  /* Sections */
+  section { padding: 72px 0; }
+  section.alt { background: var(--bg-soft); }
+  section.dark { background: var(--ink); color: rgba(255,255,255,0.92); }
+  section.dark h2 { color: white; }
+  section.dark .eyebrow { color: var(--gold); }
+  section.dark .section-lead { color: rgba(255,255,255,0.78); }
+
+  .eyebrow { font-size: 13px; font-weight: 700; color: var(--gfm-green-dark); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 10px; }
+  h2 { font-size: clamp(28px, 3.6vw, 42px); font-weight: 800; letter-spacing: -0.018em; margin: 0 0 14px; line-height: 1.12; }
+  h3 { font-weight: 700; }
+  .section-lead { font-size: 17px; color: var(--ink-soft); max-width: 780px; margin: 0 0 32px; }
+
+  /* Approach overview cards */
+  .approach-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+  .approach {
+    background: white; border: 1px solid var(--line); border-radius: 18px;
+    padding: 28px; box-shadow: var(--shadow-md);
+    display: flex; flex-direction: column;
+    transition: transform .2s ease, box-shadow .2s ease;
+    text-decoration: none; color: inherit;
+    border-top: 4px solid var(--gfm-green);
+  }
+  .approach:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); }
+  .approach.deep { border-top-color: var(--gfm-green-deep); }
+  .approach.gold { border-top-color: var(--gold); }
+  .approach-num {
+    font-size: 14px; font-weight: 700; color: var(--gfm-green-dark);
+    letter-spacing: .06em; text-transform: uppercase;
+  }
+  .approach.deep .approach-num { color: var(--gfm-green-deep); }
+  .approach.gold .approach-num { color: #8a6914; }
+  .approach h3 { margin: 8px 0 8px; font-size: 22px; font-weight: 800; line-height: 1.2; }
+  .approach .lede { color: var(--ink-soft); font-size: 14.5px; margin: 0 0 18px; flex-grow: 1; }
+  .approach .meta-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 16px; }
+  .approach .meta { background: var(--bg-soft); border-radius: 10px; padding: 10px 12px; }
+  .approach .meta-label { font-size: 11px; color: var(--muted); font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+  .approach .meta-value { font-size: 14px; font-weight: 700; color: var(--ink); margin-top: 2px; }
+  .approach .open {
+    margin-top: auto;
+    color: var(--gfm-green-dark); font-weight: 700; font-size: 14px;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .approach.deep .open { color: var(--gfm-green-deep); }
+  .approach.gold .open { color: #8a6914; }
+
+  /* Comparison table */
+  .compare-table {
+    background: white; border: 1px solid var(--line); border-radius: 18px;
+    overflow: hidden; box-shadow: var(--shadow-md);
+    overflow-x: auto;
+  }
+  .compare-grid {
+    display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr;
+    min-width: 760px;
+  }
+  .compare-cell {
+    padding: 16px 20px; border-bottom: 1px solid var(--line);
+    border-right: 1px solid var(--line);
+    font-size: 14.5px; align-items: start;
+  }
+  .compare-cell:nth-child(4n) { border-right: none; }
+  .compare-grid > .compare-cell:nth-last-child(-n+4) { border-bottom: none; }
+  .compare-cell.head {
+    background: var(--bg-soft);
+    font-weight: 700; font-size: 13px; color: var(--ink);
+    text-transform: uppercase; letter-spacing: .04em;
+    position: sticky; top: 0;
+  }
+  .compare-cell.head.col-1 { background: white; }
+  .compare-cell.head.col-2 { background: var(--gfm-green-tint); color: var(--gfm-green-dark); }
+  .compare-cell.head.col-3 { background: rgba(2,169,92,0.18); color: var(--gfm-green-deep); }
+  .compare-cell.head.col-4 { background: var(--gold-tint); color: #8a6914; }
+  .compare-cell .row-label { font-weight: 700; color: var(--ink); }
+  .compare-cell .row-sub { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+  .compare-cell .val { font-weight: 700; color: var(--ink); }
+  .compare-cell .val-sub { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+  .check { color: var(--gfm-green); font-weight: 800; }
+  .x { color: var(--risk); font-weight: 800; }
+  .partial { color: var(--warn); font-weight: 800; }
+
+  /* Roadmap */
+  .roadmap-frame {
+    background: white; border: 1px solid var(--line); border-radius: 20px;
+    padding: 32px; box-shadow: var(--shadow-md);
+    overflow-x: auto;
+  }
+  .timeline {
+    display: grid;
+    grid-template-columns: 140px repeat(13, 1fr);
+    gap: 4px;
+    min-width: 900px;
+    align-items: center;
+  }
+  .month-label {
+    font-size: 11px; font-weight: 700; color: var(--muted);
+    text-align: center; letter-spacing: .04em;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .month-label.first { grid-column: 1 / 2; text-align: left; padding-left: 4px; color: var(--ink); text-transform: uppercase; font-size: 11px; }
+  .swim-label {
+    font-size: 13px; font-weight: 700; color: var(--ink);
+    padding: 14px 6px;
+  }
+  .swim-label .swim-sub { font-size: 11px; color: var(--muted); font-weight: 500; display: block; margin-top: 2px; }
+  .bar {
+    height: 36px; border-radius: 8px;
+    color: white; font-size: 12px; font-weight: 700;
+    display: flex; align-items: center; padding: 0 10px;
+    box-shadow: var(--shadow-sm);
+    white-space: nowrap; overflow: hidden;
+  }
+  .bar.green { background: var(--gfm-green); }
+  .bar.deep { background: var(--gfm-green-deep); }
+  .bar.gold { background: var(--gold); color: #4a3614; }
+  .bar.faded { background: var(--bg-soft); color: var(--muted); border: 1px dashed var(--line); box-shadow: none; }
+  .bar-track { display: contents; }
+  .swim-row { display: contents; }
+  .legend { display: flex; gap: 18px; flex-wrap: wrap; margin-top: 22px; font-size: 13px; color: var(--ink-soft); }
+  .legend-dot { display: inline-block; width: 14px; height: 14px; border-radius: 4px; margin-right: 6px; vertical-align: middle; }
+
+  /* Decision tree */
+  .tree {
+    display: grid; gap: 18px;
+  }
+  .tree-q {
+    background: white; border: 1px solid var(--line); border-radius: 16px;
+    padding: 20px 22px; box-shadow: var(--shadow-sm);
+  }
+  .tree-q .question {
+    font-size: 16px; font-weight: 700; color: var(--ink);
+    display: flex; gap: 12px; align-items: start;
+  }
+  .tree-q .q-num {
+    background: var(--gfm-green); color: white; flex-shrink: 0;
+    width: 28px; height: 28px; border-radius: 999px;
+    display: grid; place-items: center; font-size: 13px; font-weight: 800;
+  }
+  .answers { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; margin-top: 14px; padding-left: 40px; }
+  .answer {
+    background: var(--bg-soft); border: 1px solid var(--line); border-radius: 12px;
+    padding: 12px 14px; font-size: 14px;
+  }
+  .answer .a-label {
+    display: inline-block; font-size: 12px; font-weight: 700;
+    background: var(--gfm-green-tint); color: var(--gfm-green-dark);
+    padding: 2px 10px; border-radius: 999px; margin-bottom: 8px;
+  }
+  .answer.gold .a-label { background: var(--gold-tint); color: #8a6914; }
+  .answer.deep .a-label { background: rgba(2,107,58,0.12); color: var(--gfm-green-deep); }
+  .answer .a-then { color: var(--ink-soft); font-size: 13.5px; }
+
+  /* Milestones / cumulative outcomes */
+  .milestones { display: grid; gap: 14px; }
+  .milestone {
+    background: white; border: 1px solid var(--line); border-radius: 16px;
+    padding: 22px 24px; box-shadow: var(--shadow-sm);
+    display: grid; grid-template-columns: 160px 1fr; gap: 22px;
+  }
+  .milestone-tag {
+    background: var(--gfm-green); color: white;
+    border-radius: 12px; padding: 14px;
+    text-align: center;
+  }
+  .milestone-tag.deep { background: var(--gfm-green-deep); }
+  .milestone-tag.gold { background: var(--gold); color: #4a3614; }
+  .milestone-tag .m-label { font-size: 11px; font-weight: 700; opacity: .85; letter-spacing: .06em; text-transform: uppercase; }
+  .milestone-tag .m-name { font-size: 18px; font-weight: 800; line-height: 1.2; margin-top: 4px; }
+  .milestone h3 { margin: 0 0 6px; font-size: 17px; font-weight: 700; }
+  .milestone p { margin: 0 0 8px; color: var(--ink-soft); font-size: 14.5px; }
+  .milestone ul { margin: 6px 0 0; padding-left: 20px; font-size: 14px; color: var(--ink-soft); }
+  .milestone ul li { margin-bottom: 3px; }
+
+  /* First 30 days checklist */
+  .checklist {
+    background: white; border: 1px solid var(--line); border-radius: 16px;
+    box-shadow: var(--shadow-md); padding: 8px;
+  }
+  .check-item {
+    display: grid; grid-template-columns: 36px 1fr 110px;
+    gap: 16px; align-items: center;
+    padding: 16px 18px; border-bottom: 1px solid var(--line);
+  }
+  .check-item:last-child { border-bottom: none; }
+  .check-num {
+    width: 32px; height: 32px; border-radius: 999px;
+    background: var(--gfm-green-tint); color: var(--gfm-green-dark);
+    display: grid; place-items: center; font-size: 13px; font-weight: 800;
+  }
+  .check-item h4 { margin: 0 0 4px; font-size: 15px; font-weight: 700; }
+  .check-item p { margin: 0; font-size: 13.5px; color: var(--muted); }
+  .check-item .when { font-size: 12px; font-weight: 700; color: var(--gfm-green-dark); text-align: right; }
+
+  /* Callout */
+  .callout {
+    background: var(--gfm-green-tint);
+    border-left: 4px solid var(--gfm-green);
+    border-radius: 12px; padding: 18px 22px; margin: 24px 0;
+  }
+  .callout p { margin: 0; }
+  .callout.gold {
+    background: var(--gold-tint); border-left-color: var(--gold);
+  }
+  .callout.dark {
+    background: rgba(255,255,255,0.06); border-left-color: var(--gold);
+    color: rgba(255,255,255,0.92);
+  }
+
+  /* Footer */
+  footer {
+    background: var(--ink); color: rgba(255,255,255,0.85);
+    padding: 56px 0 40px;
+  }
+  footer .row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; }
+  footer .brand-mark { background: var(--gfm-green); }
+  footer .brand { color: white; }
+  footer .meta { font-size: 13px; color: rgba(255,255,255,0.55); }
+  footer ul { list-style: none; padding: 0; margin: 16px 0 0; display: flex; gap: 18px; flex-wrap: wrap; }
+  footer ul a { color: rgba(255,255,255,0.78); text-decoration: none; font-size: 14px; }
+  footer ul a:hover { color: white; }
+</style>
+</head>
+<body>
+
+<nav class="top">
+  <div class="container row">
+    <a class="brand" href="#"><span class="brand-mark">PS</span> Project Shepherd</a>
+    <div class="nav-links">
+      <a href="#approaches">Approaches</a>
+      <a href="#compare">Compare</a>
+      <a href="#roadmap">Roadmap</a>
+      <a href="#decision">Pick a path</a>
+      <a href="#milestones">Milestones</a>
+      <a href="#start">Start</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="container">
+    <div class="badge-row">
+      <span class="badge gold"><span class="badge-dot"></span>Start here</span>
+      <span class="badge"><span class="badge-dot"></span>Three approaches · One program</span>
+    </div>
+    <h1 class="hero-title">A program for the <span class="accent">long-tail SaaS problem.</span></h1>
+    <p class="hero-sub">
+      Lumos handles the integrated apps. Everything else — the requests you can't fulfill because you're not the admin, the seats that ran out because nobody audited, the deactivated users still consuming licenses — needs a deliberate, sequenced response. This program describes three approaches, the trade-offs between them, and a 13-month sequence for shipping the right combination for your org.
+    </p>
+    <div class="stat-row">
+      <div class="stat">
+        <div class="stat-label">Quick relief</div>
+        <div class="stat-value">4 weeks</div>
+        <div class="stat-meta">Approach 1 (Glue Layer)</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Owned platform</div>
+        <div class="stat-value">8 weeks</div>
+        <div class="stat-meta">Approach 2 (IGA-Lite)</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Strategic program</div>
+        <div class="stat-value">4 quarters</div>
+        <div class="stat-meta">Approach 3 (Attack the Long-Tail)</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Recommended sequence</div>
+        <div class="stat-value">~13 months</div>
+        <div class="stat-meta">Approach 1 → Approach 3, end-to-end</div>
+      </div>
+    </div>
+    <div class="cta-row">
+      <a class="cta" href="#roadmap">View the 13-month roadmap</a>
+      <a class="cta secondary" href="#decision">Pick a path</a>
+    </div>
+  </div>
+</header>
+
+<section id="approaches">
+  <div class="container">
+    <div class="eyebrow">The three approaches</div>
+    <h2>One problem. Three honest options.</h2>
+    <p class="section-lead">
+      Each approach is a complete answer at its scale. They're not alternatives to bicker over — they're rungs on a ladder. The question is how high you climb.
+    </p>
+
+    <div class="approach-grid">
+      <a class="approach" href="01-glue-layer.html">
+        <div class="approach-num">Approach 1 · Quick win</div>
+        <h3>Glue Layer</h3>
+        <p class="lede">Wrap your existing Lumos + Okta stack with a thin orchestration layer. Structured intake, app-owner registry, workflow router, and an Okta-powered license hint that travels with every request. Ships in 4 weeks. No new tools.</p>
+        <div class="meta-row">
+          <div class="meta">
+            <div class="meta-label">Timeline</div>
+            <div class="meta-value">2–4 weeks</div>
+          </div>
+          <div class="meta">
+            <div class="meta-label">Build effort</div>
+            <div class="meta-value">~80 hours</div>
+          </div>
+          <div class="meta">
+            <div class="meta-label">New cost</div>
+            <div class="meta-value">$0</div>
+          </div>
+          <div class="meta">
+            <div class="meta-label">Risk</div>
+            <div class="meta-value">Low</div>
+          </div>
+        </div>
+        <span class="open">Open the plan →</span>
+      </a>
+
+      <a class="approach deep" href="02-iga-lite.html">
+        <div class="approach-num">Approach 2 · Strategic build</div>
+        <h3>IGA-Lite</h3>
+        <p class="lede">An owned internal service that becomes the system of record for every app Lumos doesn't reach. Reconciles users nightly, surfaces reclaimable seats, ships approval workflows pre-loaded with license context, turns audits into SQL queries.</p>
+        <div class="meta-row">
+          <div class="meta">
+            <div class="meta-label">Timeline</div>
+            <div class="meta-value">6–10 weeks</div>
+          </div>
+          <div class="meta">
+            <div class="meta-label">Build effort</div>
+            <div class="meta-value">~280 hours</div>
+          </div>
+          <div class="meta">
+            <div class="meta-label">Run cost</div>
+            <div class="meta-value">~$120/mo</div>
+          </div>
+          <div class="meta">
+            <div class="meta-label">Risk</div>
+            <div class="meta-value">Medium</div>
+          </div>
+        </div>
+        <span class="open">Open the plan →</span>
+      </a>
+
+      <a class="approach gold" href="03-attack-longtail.html">
+        <div class="approach-num">Approach 3 · Transformational</div>
+        <h3>Attack the Long-Tail</h3>
+        <p class="lede">A 4-quarter governance program: discovery, SSO-mandatory enforcement, universal connector pattern, central data warehouse, and renewal automation. Reduces shadow IT structurally. Pays for itself in license savings.</p>
+        <div class="meta-row">
+          <div class="meta">
+            <div class="meta-label">Timeline</div>
+            <div class="meta-value">3–4 quarters</div>
+          </div>
+          <div class="meta">
+            <div class="meta-label">Investment</div>
+            <div class="meta-value">~1.5 FTE</div>
+          </div>
+          <div class="meta">
+            <div class="meta-label">Annualized savings</div>
+            <div class="meta-value">$300k–$1M</div>
+          </div>
+          <div class="meta">
+            <div class="meta-label">Risk</div>
+            <div class="meta-value">Strategic</div>
+          </div>
+        </div>
+        <span class="open">Open the plan →</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="alt" id="compare">
+  <div class="container">
+    <div class="eyebrow">Side by side</div>
+    <h2>What you actually get for what you spend.</h2>
+    <p class="section-lead">The columns answer different questions. Approach 1 asks "how do I stop the bleeding?". Approach 2 asks "how do I make this a system?". Approach 3 asks "how do I make the problem smaller?".</p>
+
+    <div class="compare-table">
+      <div class="compare-grid">
+        <div class="compare-cell head col-1">Dimension</div>
+        <div class="compare-cell head col-2">Approach 1<br/>Glue Layer</div>
+        <div class="compare-cell head col-3">Approach 2<br/>IGA-Lite</div>
+        <div class="compare-cell head col-4">Approach 3<br/>Attack the Long-Tail</div>
+
+        <div class="compare-cell"><span class="row-label">Timeline</span><div class="row-sub">From kickoff to live</div></div>
+        <div class="compare-cell"><span class="val">2–4 weeks</span></div>
+        <div class="compare-cell"><span class="val">6–10 weeks</span></div>
+        <div class="compare-cell"><span class="val">3–4 quarters</span></div>
+
+        <div class="compare-cell"><span class="row-label">Build effort</span><div class="row-sub">Engineering hours</div></div>
+        <div class="compare-cell"><span class="val">~80 hours</span><div class="val-sub">1 eng + analyst</div></div>
+        <div class="compare-cell"><span class="val">~280 hours</span><div class="val-sub">1 eng + analyst</div></div>
+        <div class="compare-cell"><span class="val">~1.5 FTE</span><div class="val-sub">eng + analyst + program lead</div></div>
+
+        <div class="compare-cell"><span class="row-label">New software cost</span><div class="row-sub">Annualized</div></div>
+        <div class="compare-cell"><span class="val">$0</span></div>
+        <div class="compare-cell"><span class="val">~$1.5k/yr</span><div class="val-sub">small infra</div></div>
+        <div class="compare-cell"><span class="val">$105–290k/yr</span><div class="val-sub">incl. SSO licensing tax</div></div>
+
+        <div class="compare-cell"><span class="row-label">Annualized savings</span><div class="row-sub">License + reclaim</div></div>
+        <div class="compare-cell"><span class="val">$10–40k</span><div class="val-sub">via reclaim digest only</div></div>
+        <div class="compare-cell"><span class="val">$50–150k</span><div class="val-sub">incl. right-sizing</div></div>
+        <div class="compare-cell"><span class="val">$300k–$1M</span><div class="val-sub">structural shift</div></div>
+
+        <div class="compare-cell"><span class="row-label">Solves: routing</span><div class="row-sub">Long-tail requests reach the right owner</div></div>
+        <div class="compare-cell"><span class="check">●</span> Full</div>
+        <div class="compare-cell"><span class="check">●</span> Full</div>
+        <div class="compare-cell"><span class="check">●</span> Full</div>
+
+        <div class="compare-cell"><span class="row-label">Solves: license accounting</span><div class="row-sub">Continuous seat-state per app</div></div>
+        <div class="compare-cell"><span class="partial">◐</span> Hint at request time</div>
+        <div class="compare-cell"><span class="check">●</span> Full ledger</div>
+        <div class="compare-cell"><span class="check">●</span> Warehouse-backed</div>
+
+        <div class="compare-cell"><span class="row-label">Solves: audit on demand</span><div class="row-sub">"Who has access to X?" in &lt;5 min</div></div>
+        <div class="compare-cell"><span class="x">○</span> Per-app manual</div>
+        <div class="compare-cell"><span class="check">●</span> Dashboard query</div>
+        <div class="compare-cell"><span class="check">●</span> Warehouse query</div>
+
+        <div class="compare-cell"><span class="row-label">Solves: shadow IT</span><div class="row-sub">Reduces unsanctioned vendor sprawl</div></div>
+        <div class="compare-cell"><span class="x">○</span> No</div>
+        <div class="compare-cell"><span class="x">○</span> No</div>
+        <div class="compare-cell"><span class="check">●</span> Yes (SSO-mandatory)</div>
+
+        <div class="compare-cell"><span class="row-label">Solves: renewal right-sizing</span><div class="row-sub">Spend optimization at contract time</div></div>
+        <div class="compare-cell"><span class="x">○</span> No</div>
+        <div class="compare-cell"><span class="partial">◐</span> Manual w/ data</div>
+        <div class="compare-cell"><span class="check">●</span> Auto-generated</div>
+
+        <div class="compare-cell"><span class="row-label">Owned service?</span><div class="row-sub">Long-term maintenance burden</div></div>
+        <div class="compare-cell"><span class="check">●</span> No</div>
+        <div class="compare-cell"><span class="x">●</span> Yes (small)</div>
+        <div class="compare-cell"><span class="x">●</span> Yes (program)</div>
+
+        <div class="compare-cell"><span class="row-label">Requires exec sponsor</span><div class="row-sub">Political capital needed</div></div>
+        <div class="compare-cell"><span class="check">●</span> No</div>
+        <div class="compare-cell"><span class="partial">◐</span> Helpful</div>
+        <div class="compare-cell"><span class="x">●</span> Yes (CFO/COO)</div>
+
+        <div class="compare-cell"><span class="row-label">Reversibility</span><div class="row-sub">Can you back out?</div></div>
+        <div class="compare-cell"><span class="check">●</span> Easy</div>
+        <div class="compare-cell"><span class="partial">◐</span> Moderate</div>
+        <div class="compare-cell"><span class="x">●</span> Hard (procurement changes)</div>
+
+        <div class="compare-cell"><span class="row-label">Foundation for next step</span><div class="row-sub">Does it accelerate the next approach?</div></div>
+        <div class="compare-cell"><span class="check">●</span> Builds intake + registry</div>
+        <div class="compare-cell"><span class="check">●</span> Data plane partly reusable</div>
+        <div class="compare-cell">— terminal</div>
+      </div>
+    </div>
+
+    <div class="legend">
+      <span><span class="legend-dot" style="background: var(--gfm-green);"></span>Full coverage</span>
+      <span><span class="legend-dot" style="background: var(--warn);"></span>Partial</span>
+      <span><span class="legend-dot" style="background: var(--risk);"></span>Not covered</span>
+    </div>
+  </div>
+</section>
+
+<section id="roadmap">
+  <div class="container">
+    <div class="eyebrow">Recommended sequence</div>
+    <h2>Thirteen months. One sequenced program.</h2>
+    <p class="section-lead">
+      Don't pick one. Sequence them. Ship Approach 1 first for operational relief in month 1, then enter the Approach 3 quarterly cadence in month 2. The intake form, registry, and decision-log work from Approach 1 carries directly into the warehouse. Approach 2 sits on the bench: built in a parallel path only if Approach 3 is blocked by missing exec sponsorship.
+    </p>
+
+    <div class="roadmap-frame">
+      <div class="timeline">
+        <div class="month-label first">Workstream</div>
+        <div class="month-label">M1</div>
+        <div class="month-label">M2</div>
+        <div class="month-label">M3</div>
+        <div class="month-label">M4</div>
+        <div class="month-label">M5</div>
+        <div class="month-label">M6</div>
+        <div class="month-label">M7</div>
+        <div class="month-label">M8</div>
+        <div class="month-label">M9</div>
+        <div class="month-label">M10</div>
+        <div class="month-label">M11</div>
+        <div class="month-label">M12</div>
+        <div class="month-label">M13</div>
+
+        <div class="swim-row">
+          <div class="swim-label">Approach 1<span class="swim-sub">Glue Layer</span></div>
+          <div class="bar green" style="grid-column: span 1;">Build &amp; pilot</div>
+          <div class="bar faded" style="grid-column: span 12;">Steady-state · operates throughout</div>
+        </div>
+
+        <div class="swim-row">
+          <div class="swim-label">Approach 3 · Q1<span class="swim-sub">Discovery + Foundation</span></div>
+          <div style="grid-column: span 1;"></div>
+          <div class="bar deep" style="grid-column: span 3;">Warehouse · ingestion · census</div>
+          <div style="grid-column: span 9;"></div>
+        </div>
+
+        <div class="swim-row">
+          <div class="swim-label">Approach 3 · Q2<span class="swim-sub">SSO Enforcement Wave 1</span></div>
+          <div style="grid-column: span 4;"></div>
+          <div class="bar deep" style="grid-column: span 3;">Top 10–15 apps onto SSO</div>
+          <div style="grid-column: span 6;"></div>
+        </div>
+
+        <div class="swim-row">
+          <div class="swim-label">Approach 3 · Q3<span class="swim-sub">Universal Connector + Wave 2</span></div>
+          <div style="grid-column: span 7;"></div>
+          <div class="bar deep" style="grid-column: span 3;">Connector pattern · 20 more apps</div>
+          <div style="grid-column: span 3;"></div>
+        </div>
+
+        <div class="swim-row">
+          <div class="swim-label">Approach 3 · Q4<span class="swim-sub">Governance + Optimization</span></div>
+          <div style="grid-column: span 10;"></div>
+          <div class="bar gold" style="grid-column: span 3;">Renewals · steady state</div>
+        </div>
+
+        <div class="swim-row">
+          <div class="swim-label">Approach 2 (alt path)<span class="swim-sub">Only if Approach 3 blocked</span></div>
+          <div style="grid-column: span 1;"></div>
+          <div class="bar faded" style="grid-column: span 2;">A2 phase 1 · data plane</div>
+          <div class="bar faded" style="grid-column: span 1;">A2 phase 2 · workflows</div>
+          <div style="grid-column: span 9;"></div>
+        </div>
+      </div>
+
+      <div class="legend">
+        <span><span class="legend-dot" style="background: var(--gfm-green);"></span>Approach 1 (Glue Layer)</span>
+        <span><span class="legend-dot" style="background: var(--gfm-green-deep);"></span>Approach 3 (build quarters)</span>
+        <span><span class="legend-dot" style="background: var(--gold);"></span>Approach 3 (governance / steady state)</span>
+        <span><span class="legend-dot" style="background: var(--bg-soft); border: 1px dashed var(--line);"></span>Steady state / alternative path</span>
+      </div>
+    </div>
+
+    <div class="callout" style="margin-top: 28px;">
+      <p><strong>Why Approach 2 is on the bench, not the critical path:</strong> if you're going to do Approach 3, the warehouse from Q1 supersedes the IGA-Lite data plane within ~3 months. Building both is redundant. Reserve Approach 2 for the case where exec sponsorship for SSO-mandatory <em>doesn't materialize</em> — then it becomes the right second step instead of Approach 3.</p>
+    </div>
+  </div>
+</section>
+
+<section class="alt" id="decision">
+  <div class="container">
+    <div class="eyebrow">Pick a path</div>
+    <h2>Three questions decide the sequence.</h2>
+    <p class="section-lead">All paths start with Approach 1 — that's not in question. The questions below decide what comes next.</p>
+
+    <div class="tree">
+
+      <div class="tree-q">
+        <div class="question">
+          <span class="q-num">1</span>
+          <span>Do you have a credible executive sponsor (CFO, COO, or VP IT) willing to back an SSO-mandatory policy and shoulder the licensing-tier conversation with vendors?</span>
+        </div>
+        <div class="answers">
+          <div class="answer deep">
+            <span class="a-label">Yes</span>
+            <div class="a-then">After Approach 1 ships, go straight to Approach 3. Skip Approach 2 — its value is absorbed by Approach 3's warehouse and audit dashboard within one quarter.</div>
+          </div>
+          <div class="answer">
+            <span class="a-label">Not yet</span>
+            <div class="a-then">After Approach 1 ships, build Approach 2 as the durable answer. Use the savings and audit data it produces to make the case for Approach 3 in 6–9 months.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tree-q">
+        <div class="question">
+          <span class="q-num">2</span>
+          <span>Do you have engineering capacity for ~1 FTE on this for 12 months — or only stop-gap capacity?</span>
+        </div>
+        <div class="answers">
+          <div class="answer deep">
+            <span class="a-label">~1 FTE for a year</span>
+            <div class="a-then">Approach 3 is sized for this. It is genuinely a multi-quarter program with a real program lead.</div>
+          </div>
+          <div class="answer">
+            <span class="a-label">Stop-gap only</span>
+            <div class="a-then">Stop at Approach 1. Run the monthly reclaim digest and use it to justify the next investment. Don't start Approach 2 or 3 underfunded — both fail without sustained resourcing.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tree-q">
+        <div class="question">
+          <span class="q-num">3</span>
+          <span>Is your security/compliance team asking you to centralize access data anyway (SOX, SOC 2 access reviews, audit findings)?</span>
+        </div>
+        <div class="answers">
+          <div class="answer gold">
+            <span class="a-label">Yes</span>
+            <div class="a-then">Approach 3's warehouse + audit dashboard answers their ask directly. Co-fund the program with security; the budget conversation gets dramatically easier.</div>
+          </div>
+          <div class="answer">
+            <span class="a-label">No / not yet</span>
+            <div class="a-then">No change to the recommended sequence. But know that this ask is coming for most orgs in the next 12–18 months — building this capability ahead of it is cheaper than retrofitting under audit pressure.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout gold" style="margin-top: 28px;">
+      <p><strong>The 80% recommendation:</strong> for most mid-market orgs (500–2000 employees) with an existing Lumos deployment and Okta as IdP, the right plan is <strong>Approach 1 in month 1, then Approach 3 across months 2–13</strong>. Approach 2 is the fallback when exec sponsorship can't be secured for SSO-mandatory.</p>
+    </div>
+  </div>
+</section>
+
+<section id="milestones">
+  <div class="container">
+    <div class="eyebrow">Milestones</div>
+    <h2>What you have at every check-in.</h2>
+    <p class="section-lead">Each milestone is independently valuable. If the program is paused at any point — funding cut, sponsor leaves, priorities shift — you keep what you've already shipped.</p>
+
+    <div class="milestones">
+      <div class="milestone">
+        <div class="milestone-tag">
+          <div class="m-label">End of Month 1</div>
+          <div class="m-name">Glue Layer Live</div>
+        </div>
+        <div>
+          <h3>Operational relief, no new tools.</h3>
+          <p>Long-tail access requests now route themselves. Approval messages carry license-reclaim hints from Okta sign-in data. Monthly reclaim digest emails app owners on the 1st of every month.</p>
+          <ul>
+            <li>Top 20 long-tail apps in registry, with owners and renewal dates.</li>
+            <li>Slack/Jira intake form replaces freeform tickets.</li>
+            <li>~50% reduction in mean time to access for routed requests.</li>
+            <li>First batch of seat reclaims captured (target: 10–15 in first 30 days post-launch).</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="milestone">
+        <div class="milestone-tag deep">
+          <div class="m-label">End of Month 4</div>
+          <div class="m-name">Discovery Complete</div>
+        </div>
+        <div>
+          <h3>You can finally see the long-tail.</h3>
+          <p>The warehouse is live. Okta sign-in logs, finance system contracts, and SaaS discovery data are all flowing in. The first quarterly state-of-SaaS report is published.</p>
+          <ul>
+            <li>Authoritative app census with tier classification (T1–T4).</li>
+            <li>Prioritized backlog: which apps to migrate to SSO, which to onboard via connector, which to decommission.</li>
+            <li>The "long-tail" is now a number, with names and owners — not a vague pain point.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="milestone">
+        <div class="milestone-tag deep">
+          <div class="m-label">End of Month 7</div>
+          <div class="m-name">SSO Wave 1 Done</div>
+        </div>
+        <div>
+          <h3>The top apps are visible to the day.</h3>
+          <p>The 10–15 highest-value apps are behind Okta SSO. User-level access data flows into the warehouse for each. Audit dashboard v1 is the screenshot security shows the auditor.</p>
+          <ul>
+            <li>≥80% of long-tail SaaS spend is now under continuous reconciliation.</li>
+            <li>First three auto-generated renewal right-sizing reports delivered to finance.</li>
+            <li>SSO-mandatory policy approved and being enforced at procurement.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="milestone">
+        <div class="milestone-tag">
+          <div class="m-label">End of Month 10</div>
+          <div class="m-name">Connector Pattern Mature</div>
+        </div>
+        <div>
+          <h3>Onboarding any app is hours, not weeks.</h3>
+          <p>The universal connector framework — headless-browser worker for UI-only apps, CSV portal for the rest — is in production. 35+ apps under nightly reconciliation. New-app onboarding effort is below 4 hours.</p>
+          <ul>
+            <li>SSO Wave 2 complete: next 15 apps migrated.</li>
+            <li>Anomaly detection live: shadow provisioning gets caught in 24 hours.</li>
+            <li>Monthly governance review with finance, IT, and security operating.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="milestone">
+        <div class="milestone-tag gold">
+          <div class="m-label">End of Month 13</div>
+          <div class="m-name">Steady State</div>
+        </div>
+        <div>
+          <h3>Annual savings are real and tracked.</h3>
+          <p>The program transitions from build to operate. The annual savings number is a real line item in the IT budget review. The team that owns it is named, on-call, and funded.</p>
+          <ul>
+            <li>$300k–$1M in annualized license savings, line-itemized per app.</li>
+            <li>≥95% of SaaS spend behind SSO; new vendor procurement gated on it.</li>
+            <li>10+ apps decommissioned as duplicates or under-used.</li>
+            <li>"Audit our SaaS" is a 10-minute dashboard query, not a 4-week project.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="alt" id="start">
+  <div class="container">
+    <div class="eyebrow">First 30 days</div>
+    <h2>Concrete actions to start this week.</h2>
+    <p class="section-lead">No conditional steps. No "let's first decide." Each is a defined task with a named owner and a one-week SLA.</p>
+
+    <div class="checklist">
+      <div class="check-item">
+        <div class="check-num">1</div>
+        <div>
+          <h4>Pull the last 90 days of access-request tickets and bucket by app.</h4>
+          <p>Output: top 20 long-tail apps by volume. This is the seed for everything that follows.</p>
+        </div>
+        <div class="when">Week 1</div>
+      </div>
+      <div class="check-item">
+        <div class="check-num">2</div>
+        <div>
+          <h4>Identify the executive sponsor.</h4>
+          <p>CFO or COO ideally. Have one 30-minute meeting to test appetite for SSO-mandatory. Their answer decides Path A vs. Path B.</p>
+        </div>
+        <div class="when">Week 1</div>
+      </div>
+      <div class="check-item">
+        <div class="check-num">3</div>
+        <div>
+          <h4>Loop in security and finance.</h4>
+          <p>30-minute readouts to each. Both will become co-owners of Approach 3 if it happens. Get them in the room early.</p>
+        </div>
+        <div class="when">Week 2</div>
+      </div>
+      <div class="check-item">
+        <div class="check-num">4</div>
+        <div>
+          <h4>Pick the registry tool and seed it with the top 5.</h4>
+          <p>Airtable for ease, YAML-in-git for rigor. Either is fine; just decide. Populate owner, seat count, renewal date, integration class for the first 5 apps.</p>
+        </div>
+        <div class="when">Week 2</div>
+      </div>
+      <div class="check-item">
+        <div class="check-num">5</div>
+        <div>
+          <h4>Validate the workflow design with two friendly app owners.</h4>
+          <p>30 minutes each. Show them a mock of the Slack approval message with reclaim hints. Their feedback prevents 3 weeks of rework.</p>
+        </div>
+        <div class="when">Week 2</div>
+      </div>
+      <div class="check-item">
+        <div class="check-num">6</div>
+        <div>
+          <h4>Stand up the Okta Workflows / Tines sandbox.</h4>
+          <p>Build the Lumos vs. not-Lumos branching skeleton. Test end-to-end with a synthetic request before going live.</p>
+        </div>
+        <div class="when">Week 3</div>
+      </div>
+      <div class="check-item">
+        <div class="check-num">7</div>
+        <div>
+          <h4>Build the Okta last-login query and prototype the license hint.</h4>
+          <p>Test on three apps you already know. Validate that the "stale users" list matches what an admin in those apps would actually see.</p>
+        </div>
+        <div class="when">Week 3</div>
+      </div>
+      <div class="check-item">
+        <div class="check-num">8</div>
+        <div>
+          <h4>Run the Approach 1 pilot with the top 5 apps for one week.</h4>
+          <p>Measure: MTTA, reclaim count, owner satisfaction. Iterate on form fields and Slack copy based on signal.</p>
+        </div>
+        <div class="when">Week 4</div>
+      </div>
+      <div class="check-item">
+        <div class="check-num">9</div>
+        <div>
+          <h4>Ship the monthly reclaim digest.</h4>
+          <p>Same query that powers the request-time hint, run on the 1st of each month, emailed per app owner. Cheapest license-savings program you'll ever ship.</p>
+        </div>
+        <div class="when">Week 4</div>
+      </div>
+      <div class="check-item">
+        <div class="check-num">10</div>
+        <div>
+          <h4>Decide Path A or Path B based on the sponsor conversation.</h4>
+          <p>If exec sponsorship is real → start Approach 3 Q1 in Month 2. If not → start Approach 2 in Month 2 and re-test sponsorship at Q2. Either way, the program continues.</p>
+        </div>
+        <div class="when">End of Month 1</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="dark">
+  <div class="container">
+    <div class="eyebrow">The ask</div>
+    <h2>What it takes to commit.</h2>
+    <p class="section-lead">Resourcing, sponsorship, and explicit scope at three points in the 13-month program. Not all at once — staged decisions.</p>
+
+    <div class="stat-row">
+      <div class="stat" style="background: rgba(255,255,255,0.04); border-color: rgba(255,255,255,0.1); color: white;">
+        <div class="stat-label" style="color: rgba(255,255,255,0.6);">Month 0 commit</div>
+        <div class="stat-value" style="color: white;">~80 hours</div>
+        <div class="stat-meta" style="color: rgba(255,255,255,0.7);">1 engineer + analyst, 4 weeks for Approach 1</div>
+      </div>
+      <div class="stat" style="background: rgba(255,255,255,0.04); border-color: rgba(255,255,255,0.1); color: white;">
+        <div class="stat-label" style="color: rgba(255,255,255,0.6);">Month 1 commit</div>
+        <div class="stat-value" style="color: white;">~1 FTE · 12 mo</div>
+        <div class="stat-meta" style="color: rgba(255,255,255,0.7);">Plus exec sponsor named for Approach 3</div>
+      </div>
+      <div class="stat" style="background: rgba(255,255,255,0.04); border-color: rgba(255,255,255,0.1); color: white;">
+        <div class="stat-label" style="color: rgba(255,255,255,0.6);">Month 4 commit</div>
+        <div class="stat-value" style="color: white;">SSO policy</div>
+        <div class="stat-meta" style="color: rgba(255,255,255,0.7);">Exec sign-off + procurement gate</div>
+      </div>
+      <div class="stat" style="background: rgba(255,255,255,0.04); border-color: rgba(255,255,255,0.1); color: white;">
+        <div class="stat-label" style="color: rgba(255,255,255,0.6);">Month 13 outcome</div>
+        <div class="stat-value" style="color: white;">$300k–$1M</div>
+        <div class="stat-meta" style="color: rgba(255,255,255,0.7);">Annualized savings; net positive year one</div>
+      </div>
+    </div>
+
+    <div class="callout dark">
+      <p><strong style="color: var(--gold);">The honest version:</strong> Approach 1 is approvable today by anyone who reads this page. Approach 3 needs three meetings — sponsor, security, finance — before it makes sense to commit. Don't conflate the two. Ship Approach 1, use the data it produces to set up the meetings, then make the bigger decision with evidence in hand.</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <div class="row">
+      <a class="brand" href="#"><span class="brand-mark">PS</span>Project Shepherd · Program Plan</a>
+      <span class="meta">Long-tail SaaS access &amp; license governance · Three-approach portfolio</span>
+    </div>
+    <ul>
+      <li><a href="01-glue-layer.html">Approach 1 · Glue Layer</a></li>
+      <li><a href="02-iga-lite.html">Approach 2 · IGA-Lite</a></li>
+      <li><a href="03-attack-longtail.html">Approach 3 · Attack the Long-Tail</a></li>
+    </ul>
+  </div>
+</footer>
+
+</body>
+</html>

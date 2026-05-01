@@ -1,0 +1,817 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Approach 2 — IGA-Lite: Internal Shepherd Service</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --gfm-green: #02a95c;
+    --gfm-green-dark: #028b4d;
+    --gfm-green-tint: #e8f8f0;
+    --gfm-green-mid: #b9ebd1;
+    --ink: #1a2332;
+    --ink-soft: #3a4250;
+    --muted: #6b7380;
+    --line: #e5e8ec;
+    --bg: #ffffff;
+    --bg-soft: #f7f8f9;
+    --warn: #f4a82a;
+    --warn-tint: #fff5e1;
+    --risk: #e14b4b;
+    --risk-tint: #fde8e8;
+    --shadow-sm: 0 1px 2px rgba(15, 23, 42, .04), 0 1px 3px rgba(15, 23, 42, .06);
+    --shadow-md: 0 4px 12px rgba(15, 23, 42, .06), 0 2px 4px rgba(15, 23, 42, .04);
+    --shadow-lg: 0 12px 32px rgba(15, 23, 42, .08), 0 4px 8px rgba(15, 23, 42, .04);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--gfm-green-dark); }
+  .container { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+
+  nav.top {
+    position: sticky; top: 0; z-index: 10;
+    background: rgba(255, 255, 255, .92);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--line);
+  }
+  nav.top .row { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 18px; color: var(--ink); text-decoration: none; }
+  .brand-mark {
+    width: 28px; height: 28px; border-radius: 8px;
+    background: var(--gfm-green);
+    display: grid; place-items: center; color: white; font-weight: 800; font-size: 14px;
+  }
+  .nav-links { display: flex; gap: 28px; font-size: 14px; }
+  .nav-links a { color: var(--ink-soft); text-decoration: none; font-weight: 500; }
+  .nav-links a:hover { color: var(--gfm-green-dark); }
+
+  .hero {
+    background: linear-gradient(180deg, var(--gfm-green-tint) 0%, #ffffff 100%);
+    padding: 64px 0 48px;
+    border-bottom: 1px solid var(--line);
+  }
+  .badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: white; border: 1px solid var(--gfm-green-mid);
+    color: var(--gfm-green-dark);
+    padding: 6px 14px; border-radius: 999px;
+    font-size: 13px; font-weight: 600;
+  }
+  .badge-dot { width: 8px; height: 8px; border-radius: 999px; background: var(--gfm-green); }
+  h1.hero-title {
+    font-size: clamp(36px, 5vw, 56px);
+    line-height: 1.1; font-weight: 800;
+    letter-spacing: -0.02em;
+    margin: 20px 0 16px;
+    color: var(--ink);
+  }
+  .hero-sub { font-size: 19px; color: var(--ink-soft); max-width: 740px; margin: 0 0 32px; }
+
+  .stat-row {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px; margin-bottom: 28px;
+  }
+  .stat {
+    background: white; border: 1px solid var(--line); border-radius: 16px;
+    padding: 20px 22px; box-shadow: var(--shadow-sm);
+  }
+  .stat-label { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+  .stat-value { font-size: 26px; font-weight: 800; color: var(--ink); margin-top: 6px; line-height: 1.2; }
+  .stat-meta { font-size: 13px; color: var(--muted); margin-top: 2px; }
+
+  .cta {
+    display: inline-flex; align-items: center; gap: 10px;
+    background: var(--gfm-green); color: white;
+    padding: 14px 28px; border-radius: 999px;
+    font-weight: 700; font-size: 16px; text-decoration: none;
+    box-shadow: 0 4px 12px rgba(2, 169, 92, .3);
+    transition: background .15s ease, transform .15s ease;
+  }
+  .cta:hover { background: var(--gfm-green-dark); transform: translateY(-1px); }
+  .cta-row { display: flex; gap: 14px; flex-wrap: wrap; }
+  .cta.secondary {
+    background: white; color: var(--ink); border: 1px solid var(--line);
+    box-shadow: var(--shadow-sm);
+  }
+  .cta.secondary:hover { background: var(--bg-soft); }
+
+  section { padding: 64px 0; }
+  section.alt { background: var(--bg-soft); }
+  .eyebrow { font-size: 13px; font-weight: 700; color: var(--gfm-green-dark); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 10px; }
+  h2 { font-size: clamp(28px, 3.4vw, 40px); font-weight: 800; letter-spacing: -0.015em; margin: 0 0 14px; line-height: 1.15; }
+  .section-lead { font-size: 17px; color: var(--ink-soft); max-width: 760px; margin: 0 0 32px; }
+
+  .card {
+    background: white; border: 1px solid var(--line);
+    border-radius: 16px; padding: 24px;
+    box-shadow: var(--shadow-sm);
+  }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+
+  .comp-card h3 { font-size: 17px; margin: 12px 0 8px; font-weight: 700; }
+  .comp-card p { margin: 0; font-size: 14.5px; color: var(--ink-soft); }
+  .comp-icon {
+    width: 40px; height: 40px; border-radius: 10px;
+    background: var(--gfm-green-tint); color: var(--gfm-green-dark);
+    display: grid; place-items: center;
+    font-weight: 800; font-size: 15px;
+  }
+
+  /* Architecture diagram — multi-row */
+  .arch {
+    background: white; border: 1px solid var(--line); border-radius: 20px;
+    padding: 32px; box-shadow: var(--shadow-md);
+    overflow-x: auto;
+  }
+  .arch-grid {
+    display: grid; gap: 14px;
+    grid-template-columns: repeat(4, 1fr);
+    min-width: 760px;
+  }
+  .arch-tier {
+    grid-column: 1 / -1;
+    display: grid; grid-template-columns: 140px 1fr; gap: 16px; align-items: stretch;
+  }
+  .arch-tier-label {
+    background: var(--bg-soft); border: 1px solid var(--line); border-radius: 12px;
+    padding: 12px; font-size: 12px; font-weight: 700;
+    color: var(--muted); text-transform: uppercase; letter-spacing: .06em;
+    display: grid; place-items: center; text-align: center;
+  }
+  .arch-tier-cells { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+  .arch-cell {
+    background: white; border: 1px solid var(--line); border-radius: 12px;
+    padding: 12px; font-size: 13px; text-align: center;
+  }
+  .arch-cell.green { background: var(--gfm-green-tint); border-color: var(--gfm-green-mid); color: var(--gfm-green-dark); font-weight: 600; }
+  .arch-cell .cell-title { font-weight: 700; font-size: 13px; }
+  .arch-cell .cell-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+
+  .pills { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pill {
+    background: white; border: 1px solid var(--line);
+    padding: 6px 12px; border-radius: 999px;
+    font-size: 13px; font-weight: 500; color: var(--ink-soft);
+  }
+  .pill.green { border-color: var(--gfm-green-mid); background: var(--gfm-green-tint); color: var(--gfm-green-dark); }
+  .stack-group { margin-bottom: 18px; }
+  .stack-group-label { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 8px; }
+
+  .phase {
+    display: grid; grid-template-columns: 80px 1fr; gap: 20px;
+    background: white; border: 1px solid var(--line); border-radius: 16px;
+    padding: 22px 24px; margin-bottom: 14px;
+    box-shadow: var(--shadow-sm);
+  }
+  .phase-num {
+    width: 56px; height: 56px; border-radius: 14px;
+    background: var(--gfm-green); color: white;
+    display: grid; place-items: center;
+    font-size: 22px; font-weight: 800;
+  }
+  .phase h3 { margin: 0 0 4px; font-size: 18px; font-weight: 700; }
+  .phase .phase-meta { font-size: 13px; color: var(--gfm-green-dark); font-weight: 600; margin-bottom: 10px; }
+  .phase ul { margin: 8px 0 0 0; padding-left: 20px; font-size: 14.5px; color: var(--ink-soft); }
+  .phase ul li { margin-bottom: 4px; }
+  .phase .deliverable {
+    margin-top: 14px; padding: 10px 14px;
+    background: var(--gfm-green-tint); border-radius: 10px;
+    font-size: 14px; color: var(--gfm-green-dark);
+  }
+
+  .progress-wrap { margin: 32px 0 8px; }
+  .progress-label { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+  .progress-bar { height: 10px; background: var(--gfm-green-tint); border-radius: 999px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--gfm-green); border-radius: 999px; }
+
+  .risk-card { display: grid; grid-template-columns: 16px 1fr; gap: 14px; }
+  .risk-dot { width: 12px; height: 12px; border-radius: 999px; margin-top: 6px; }
+  .risk-dot.med { background: var(--warn); }
+  .risk-dot.low { background: var(--gfm-green); }
+  .risk-dot.high { background: var(--risk); }
+  .risk-card h4 { margin: 0 0 4px; font-size: 15px; font-weight: 700; }
+  .risk-card p { margin: 0; font-size: 14px; color: var(--ink-soft); }
+  .risk-card .mitigation { margin-top: 8px; font-size: 13.5px; color: var(--ink); }
+
+  .metric-card { text-align: left; }
+  .metric-target { font-size: 28px; font-weight: 800; color: var(--gfm-green-dark); line-height: 1.1; }
+  .metric-name { font-size: 14px; font-weight: 600; color: var(--ink); margin-top: 6px; }
+  .metric-detail { font-size: 13px; color: var(--muted); margin-top: 4px; }
+
+  .callout {
+    background: var(--gfm-green-tint);
+    border-left: 4px solid var(--gfm-green);
+    border-radius: 12px; padding: 18px 22px; margin: 24px 0;
+  }
+  .callout p { margin: 0; }
+
+  /* Schema table */
+  .schema-table {
+    background: white; border: 1px solid var(--line); border-radius: 14px;
+    overflow: hidden; margin-top: 16px;
+  }
+  .schema-row { display: grid; grid-template-columns: 1fr 1.2fr 1.5fr; padding: 12px 16px; border-bottom: 1px solid var(--line); font-size: 14px; align-items: start; }
+  .schema-row:last-child { border-bottom: none; }
+  .schema-row.head { background: var(--bg-soft); font-weight: 700; color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+  .schema-row .field { font-family: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace; font-size: 13px; color: var(--ink); }
+  .schema-row .type { font-family: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace; font-size: 12.5px; color: var(--gfm-green-dark); }
+
+  /* Footer */
+  footer {
+    background: var(--ink); color: rgba(255,255,255,0.85);
+    padding: 48px 0 36px; margin-top: 48px;
+  }
+  footer .row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; }
+  footer .brand-mark { background: var(--gfm-green); }
+  footer .brand { color: white; }
+  footer .meta { font-size: 13px; color: rgba(255,255,255,0.55); }
+
+  ul.clean { list-style: none; padding: 0; margin: 0; }
+  ul.clean li {
+    padding: 10px 0; border-bottom: 1px solid var(--line);
+    font-size: 15px; display: flex; gap: 10px;
+  }
+  ul.clean li:last-child { border-bottom: none; }
+</style>
+</head>
+<body>
+
+<nav class="top">
+  <div class="container row">
+    <a class="brand" href="#"><span class="brand-mark">PS</span> Project Shepherd</a>
+    <div class="nav-links">
+      <a href="#problem">Problem</a>
+      <a href="#architecture">Architecture</a>
+      <a href="#components">Components</a>
+      <a href="#schema">Data model</a>
+      <a href="#plan">Plan</a>
+      <a href="#metrics">Metrics</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="container">
+    <span class="badge"><span class="badge-dot"></span>Approach 2 of 3 · Strategic Build</span>
+    <h1 class="hero-title">IGA-Lite: an internal shepherd service for the long tail.</h1>
+    <p class="hero-sub">
+      A small, owned, internal service that becomes the system of record for every SaaS app Lumos doesn't reach. Reconciles users nightly, surfaces reclaimable seats, ships approval workflows pre-loaded with license context, and turns "audit" from a quarterly project into a SQL query you run in 30 seconds.
+    </p>
+    <div class="stat-row">
+      <div class="stat">
+        <div class="stat-label">Timeline</div>
+        <div class="stat-value">6–10 weeks</div>
+        <div class="stat-meta">1 engineer + IT analyst part-time</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Build effort</div>
+        <div class="stat-value">~280 hours</div>
+        <div class="stat-meta">Postgres, Python, light UI</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Run cost</div>
+        <div class="stat-value">~$120/mo</div>
+        <div class="stat-meta">Small RDS + container + Slack bot</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Risk</div>
+        <div class="stat-value">Medium</div>
+        <div class="stat-meta">Owned service; maintenance burden</div>
+      </div>
+    </div>
+    <div class="cta-row">
+      <a class="cta" href="#plan">View 8-week plan</a>
+      <a class="cta secondary" href="#architecture">See architecture</a>
+    </div>
+  </div>
+</header>
+
+<section id="problem">
+  <div class="container">
+    <div class="eyebrow">Why a service, not a workflow</div>
+    <h2>Glue scales until it doesn't.</h2>
+    <p class="section-lead">
+      Approach 1 routes requests and surfaces hints, but it doesn't <em>reconcile</em>. There's no system of record telling you, for any app, who has access right now, who's stale, and how those numbers compare to the seats you're paying for. Once you've got more than a handful of long-tail apps and you want continuous answers — not request-time answers — you need a small data plane underneath. That's IGA-Lite.
+    </p>
+    <div class="grid-3">
+      <div class="card">
+        <div class="comp-icon">A</div>
+        <h3 style="margin-top:14px">No source of truth</h3>
+        <p>"How many seats do we use in App X?" requires a login to App X. Multiply that by 60.</p>
+      </div>
+      <div class="card">
+        <div class="comp-icon">B</div>
+        <h3 style="margin-top:14px">Audits are projects</h3>
+        <p>Today, "audit our SaaS" is a 4-week project. Tomorrow's regulators won't accept "we'll get to it."</p>
+      </div>
+      <div class="card">
+        <div class="comp-icon">C</div>
+        <h3 style="margin-top:14px">Reclaim is reactive</h3>
+        <p>You only chase deactivated users when you run out of seats. By then the bill is paid.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="alt" id="architecture">
+  <div class="container">
+    <div class="eyebrow">Architecture</div>
+    <h2>One service, three planes.</h2>
+    <p class="section-lead">A boring, durable shape: ingestion at the edge, a clean data model in the middle, workflows and views at the top. Each tier is independently testable.</p>
+
+    <div class="arch">
+      <div class="arch-grid">
+
+        <div class="arch-tier">
+          <div class="arch-tier-label">Sources</div>
+          <div class="arch-tier-cells">
+            <div class="arch-cell"><div class="cell-title">Okta</div><div class="cell-sub">users, groups, sign-in logs</div></div>
+            <div class="arch-cell"><div class="cell-title">SCIM / API apps</div><div class="cell-sub">where vendors provide it</div></div>
+            <div class="arch-cell"><div class="cell-title">CSV upload portal</div><div class="cell-sub">long-tail, no API</div></div>
+            <div class="arch-cell"><div class="cell-title">Lumos</div><div class="cell-sub">existing audit log</div></div>
+          </div>
+        </div>
+
+        <div class="arch-tier">
+          <div class="arch-tier-label">Ingestion</div>
+          <div class="arch-tier-cells">
+            <div class="arch-cell green"><div class="cell-title">Okta sync worker</div><div class="cell-sub">nightly · users + sign-ins</div></div>
+            <div class="arch-cell green"><div class="cell-title">SCIM connector pool</div><div class="cell-sub">per-app, configurable</div></div>
+            <div class="arch-cell green"><div class="cell-title">CSV ingest service</div><div class="cell-sub">parses + validates uploads</div></div>
+            <div class="arch-cell green"><div class="cell-title">Reconciliation job</div><div class="cell-sub">joins sources to canonical</div></div>
+          </div>
+        </div>
+
+        <div class="arch-tier">
+          <div class="arch-tier-label">Data plane</div>
+          <div class="arch-tier-cells">
+            <div class="arch-cell"><div class="cell-title">Postgres</div><div class="cell-sub">apps, users, assignments</div></div>
+            <div class="arch-cell"><div class="cell-title">License ledger view</div><div class="cell-sub">seats vs. assigned vs. stale</div></div>
+            <div class="arch-cell"><div class="cell-title">Decision log</div><div class="cell-sub">request/approve/reclaim</div></div>
+            <div class="arch-cell"><div class="cell-title">Audit history</div><div class="cell-sub">temporal snapshots</div></div>
+          </div>
+        </div>
+
+        <div class="arch-tier">
+          <div class="arch-tier-label">Workflows & UI</div>
+          <div class="arch-tier-cells">
+            <div class="arch-cell green"><div class="cell-title">Request API</div><div class="cell-sub">consumed by intake form</div></div>
+            <div class="arch-cell green"><div class="cell-title">Slack bot</div><div class="cell-sub">approval w/ context</div></div>
+            <div class="arch-cell green"><div class="cell-title">Admin UI</div><div class="cell-sub">app + owner mgmt</div></div>
+            <div class="arch-cell green"><div class="cell-title">Audit dashboard</div><div class="cell-sub">reclaim candidates by app</div></div>
+          </div>
+        </div>
+
+      </div>
+      <div class="callout" style="margin-top: 28px;">
+        <p><strong>Key design choice:</strong> the data plane is the contract. Workflows, UIs, and reports all read from the same Postgres model. Adding a new app type means writing a new connector — never changing the workflow code.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="components">
+  <div class="container">
+    <div class="eyebrow">What we're building</div>
+    <h2>Six components.</h2>
+    <p class="section-lead">Each owns a clear responsibility and a clear interface. Two engineers should be able to work in parallel without stepping on each other.</p>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="comp-icon">1</div>
+        <h3>App catalog DB + admin UI</h3>
+        <p>Authoritative registry of every app, owner, seat count, integration class, contract terms, and renewal date. Replaces the spreadsheet from Approach 1. Admin UI is a Retool app or a thin Next.js panel — whichever your team will actually maintain.</p>
+        <div class="pills" style="margin-top: 14px;">
+          <span class="pill green">Postgres</span>
+          <span class="pill">Retool</span>
+          <span class="pill">Next.js (alt)</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="comp-icon">2</div>
+        <h3>Reconciliation engine</h3>
+        <p>Pluggable per-app workers that pull a user list nightly. Three connector classes: SCIM (Okta forwards or vendor-direct), Vendor API (custom adapter), CSV (owner uploads through portal). Each writes into the canonical assignments table with provenance.</p>
+        <div class="pills" style="margin-top: 14px;">
+          <span class="pill green">Python · FastAPI workers</span>
+          <span class="pill">Temporal / Celery</span>
+          <span class="pill">S3 (CSV staging)</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="comp-icon">3</div>
+        <h3>License ledger</h3>
+        <p>The crown jewel. A view that joins app catalog × assignments × Okta user state. Outputs per app: seats purchased, assigned, active, stale (90/120/180 days), reclaimable, deactivated-still-assigned. One query answers every license question.</p>
+        <div class="pills" style="margin-top: 14px;">
+          <span class="pill green">Postgres views</span>
+          <span class="pill">Materialized for perf</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="comp-icon">4</div>
+        <h3>Request workflow service</h3>
+        <p>Sits in front of the intake form (reuses the one from Approach 1). On every request, calls the ledger to compute reclaim candidates, then routes to the app owner with full context: utilization, contract status, recommended action. Captures decisions to the decision log.</p>
+        <div class="pills" style="margin-top: 14px;">
+          <span class="pill green">FastAPI</span>
+          <span class="pill">Slack Bolt</span>
+          <span class="pill">Webhook → Lumos</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="comp-icon">5</div>
+        <h3>Scheduled audits</h3>
+        <p>Cron jobs that run weekly and quarterly. Outputs: reclaim digest per owner, anomaly alerts (unauthorized provisioning detected — assignment without a request record), pre-renewal right-sizing reports 60 days before each contract renewal date.</p>
+        <div class="pills" style="margin-top: 14px;">
+          <span class="pill green">Cron / Temporal</span>
+          <span class="pill">Slack + email</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="comp-icon">6</div>
+        <h3>Audit dashboard</h3>
+        <p>Read-only view onto the ledger and decision log for security, compliance, and finance. Filterable by app, owner, contract date, reclaim potential. Exportable to CSV. The thing you screenshot for your auditor instead of building a 40-tab spreadsheet.</p>
+        <div class="pills" style="margin-top: 14px;">
+          <span class="pill green">Metabase</span>
+          <span class="pill">Retool (same instance)</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="alt" id="schema">
+  <div class="container">
+    <div class="eyebrow">Data model</div>
+    <h2>The whole thing in five tables.</h2>
+    <p class="section-lead">Schema is the contract. Keep it small; extend by adding columns, not new tables.</p>
+
+    <div class="card" style="margin-bottom: 16px;">
+      <h3 style="margin-top:0">apps</h3>
+      <p class="small" style="margin-top:0">One row per managed application.</p>
+      <div class="schema-table">
+        <div class="schema-row head"><span>Field</span><span>Type</span><span>Notes</span></div>
+        <div class="schema-row"><span class="field">id</span><span class="type">uuid</span><span>primary key</span></div>
+        <div class="schema-row"><span class="field">name</span><span class="type">text</span><span>canonical app name</span></div>
+        <div class="schema-row"><span class="field">owner_email</span><span class="type">text</span><span>primary owner</span></div>
+        <div class="schema-row"><span class="field">backup_owner_email</span><span class="type">text</span><span>fallback for SLA</span></div>
+        <div class="schema-row"><span class="field">integration_class</span><span class="type">enum</span><span>scim · vendor_api · csv · sso_only · none</span></div>
+        <div class="schema-row"><span class="field">seats_purchased</span><span class="type">int</span><span>contract seat count</span></div>
+        <div class="schema-row"><span class="field">contract_renewal_at</span><span class="type">date</span><span>drives 60-day pre-renewal reports</span></div>
+        <div class="schema-row"><span class="field">last_reconciled_at</span><span class="type">timestamptz</span><span>freshness signal</span></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom: 16px;">
+      <h3 style="margin-top:0">app_assignments</h3>
+      <p class="small" style="margin-top:0">Who has access to what, sourced from connectors. The single source of truth.</p>
+      <div class="schema-table">
+        <div class="schema-row head"><span>Field</span><span>Type</span><span>Notes</span></div>
+        <div class="schema-row"><span class="field">id</span><span class="type">uuid</span><span>primary key</span></div>
+        <div class="schema-row"><span class="field">app_id</span><span class="type">uuid → apps</span><span></span></div>
+        <div class="schema-row"><span class="field">user_email</span><span class="type">text</span><span>joins to Okta users by email</span></div>
+        <div class="schema-row"><span class="field">role_or_tier</span><span class="type">text</span><span>vendor-specific (e.g., admin, viewer)</span></div>
+        <div class="schema-row"><span class="field">first_seen_at</span><span class="type">timestamptz</span><span></span></div>
+        <div class="schema-row"><span class="field">last_seen_at</span><span class="type">timestamptz</span><span>most recent reconciliation showing this assignment</span></div>
+        <div class="schema-row"><span class="field">source</span><span class="type">enum</span><span>which connector provided this row</span></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom: 16px;">
+      <h3 style="margin-top:0">okta_user_state</h3>
+      <p class="small" style="margin-top:0">Cached snapshot of Okta active/deactivated state and last sign-in per app.</p>
+      <div class="schema-table">
+        <div class="schema-row head"><span>Field</span><span>Type</span><span>Notes</span></div>
+        <div class="schema-row"><span class="field">user_email</span><span class="type">text</span><span>primary key</span></div>
+        <div class="schema-row"><span class="field">status</span><span class="type">enum</span><span>active · suspended · deactivated</span></div>
+        <div class="schema-row"><span class="field">deactivated_at</span><span class="type">timestamptz</span><span>nullable</span></div>
+        <div class="schema-row"><span class="field">last_signin_per_app</span><span class="type">jsonb</span><span>{app_id: timestamp}</span></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom: 16px;">
+      <h3 style="margin-top:0">access_requests</h3>
+      <p class="small" style="margin-top:0">Every request, every decision. The compliance log.</p>
+      <div class="schema-table">
+        <div class="schema-row head"><span>Field</span><span>Type</span><span>Notes</span></div>
+        <div class="schema-row"><span class="field">id</span><span class="type">uuid</span><span></span></div>
+        <div class="schema-row"><span class="field">requester_email</span><span class="type">text</span><span></span></div>
+        <div class="schema-row"><span class="field">app_id</span><span class="type">uuid → apps</span><span></span></div>
+        <div class="schema-row"><span class="field">status</span><span class="type">enum</span><span>pending · approved · denied · auto_resolved</span></div>
+        <div class="schema-row"><span class="field">decision_by</span><span class="type">text</span><span>approver email</span></div>
+        <div class="schema-row"><span class="field">decision_rationale</span><span class="type">text</span><span>required when reclaim was offered and skipped</span></div>
+        <div class="schema-row"><span class="field">reclaim_candidates_at_decision</span><span class="type">jsonb</span><span>frozen snapshot of hint shown</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0">audit_events</h3>
+      <p class="small" style="margin-top:0">Anomalies, reclaim digests run, dashboard exports. Append-only.</p>
+      <div class="schema-table">
+        <div class="schema-row head"><span>Field</span><span>Type</span><span>Notes</span></div>
+        <div class="schema-row"><span class="field">id</span><span class="type">uuid</span><span></span></div>
+        <div class="schema-row"><span class="field">event_type</span><span class="type">enum</span><span>reconcile · reclaim_digest · anomaly · export</span></div>
+        <div class="schema-row"><span class="field">app_id</span><span class="type">uuid → apps</span><span>nullable</span></div>
+        <div class="schema-row"><span class="field">payload</span><span class="type">jsonb</span><span>typed by event_type</span></div>
+        <div class="schema-row"><span class="field">created_at</span><span class="type">timestamptz</span><span></span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="container">
+    <div class="eyebrow">Tech stack</div>
+    <h2>Boring choices, on purpose.</h2>
+    <p class="section-lead">Every choice is "what would a senior engineer pick if they wanted to be done in 8 weeks and still be running it in 3 years?"</p>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="stack-group">
+          <div class="stack-group-label">Storage & data</div>
+          <div class="pills">
+            <span class="pill green">Postgres (RDS or Cloud SQL)</span>
+            <span class="pill green">S3 / GCS for CSV staging</span>
+            <span class="pill">Materialized views for ledger</span>
+          </div>
+        </div>
+        <div class="stack-group">
+          <div class="stack-group-label">Service runtime</div>
+          <div class="pills">
+            <span class="pill green">Python 3.11 + FastAPI</span>
+            <span class="pill">Pydantic for schemas</span>
+            <span class="pill">Docker on ECS / Cloud Run</span>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="stack-group">
+          <div class="stack-group-label">Workflow & jobs</div>
+          <div class="pills">
+            <span class="pill green">Temporal (preferred) or Celery</span>
+            <span class="pill">GitHub Actions for low-freq jobs</span>
+            <span class="pill">Sentry for failure alerting</span>
+          </div>
+        </div>
+        <div class="stack-group">
+          <div class="stack-group-label">UI & integrations</div>
+          <div class="pills">
+            <span class="pill green">Retool admin UI</span>
+            <span class="pill">Metabase dashboards</span>
+            <span class="pill">Slack Bolt bot</span>
+            <span class="pill">Okta SDK</span>
+            <span class="pill">Lumos webhook out</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="alt" id="plan">
+  <div class="container">
+    <div class="eyebrow">Implementation plan</div>
+    <h2>Eight weeks, two parallel tracks.</h2>
+    <p class="section-lead">Track A: data plane + connectors. Track B: workflow + UI. They merge in Week 7. One engineer can run both serially in 10–12 weeks; two engineers ship in 8.</p>
+
+    <div class="progress-wrap">
+      <div class="progress-label"><span>Plan progress</span><span>0% complete</span></div>
+      <div class="progress-bar"><div class="progress-fill" style="width: 0%"></div></div>
+    </div>
+
+    <div class="phase">
+      <div class="phase-num">1</div>
+      <div>
+        <h3>Foundation: schema, infra, Okta sync</h3>
+        <div class="phase-meta">Weeks 1–2 · Track A</div>
+        <ul>
+          <li>Provision Postgres, container runtime, basic CI. Choose Temporal vs. Celery early.</li>
+          <li>Design and migrate the 5-table schema. Write seed data.</li>
+          <li>Build the Okta sync worker: nightly pull of users, status, app assignments via the Okta tile, and sign-in logs by app.</li>
+          <li>Materialize the license ledger view; verify against a hand-counted reference app.</li>
+        </ul>
+        <div class="deliverable"><strong>Deliverable:</strong> a SQL query against the ledger returns correct seat utilization for ≥3 Okta-fronted apps.</div>
+      </div>
+    </div>
+
+    <div class="phase">
+      <div class="phase-num">2</div>
+      <div>
+        <h3>Connectors: SCIM and CSV ingest</h3>
+        <div class="phase-meta">Weeks 3–4 · Track A</div>
+        <ul>
+          <li>Build the SCIM connector framework: configurable per app, writes to <code>app_assignments</code> with provenance.</li>
+          <li>Onboard 3 SCIM-enabled long-tail apps as the first batch.</li>
+          <li>Build the CSV ingest service: signed-URL upload portal, schema validation, idempotent rebuild of assignments for the app.</li>
+          <li>Onboard 2 CSV-only apps; validate that owner uploads round-trip correctly.</li>
+        </ul>
+        <div class="deliverable"><strong>Deliverable:</strong> 5 long-tail apps reconciled nightly; ledger shows accurate stale-user counts.</div>
+      </div>
+    </div>
+
+    <div class="phase">
+      <div class="phase-num">3</div>
+      <div>
+        <h3>Admin UI + audit dashboard</h3>
+        <div class="phase-meta">Weeks 3–4 · Track B (parallel)</div>
+        <ul>
+          <li>Stand up Retool, point at Postgres. Build the apps editor: CRUD for catalog, owner assignment, contract dates.</li>
+          <li>Build the audit dashboard: per-app utilization, stale users, deactivated-still-assigned, contract calendar.</li>
+          <li>Define and document column-level RBAC: who can see what, especially across teams.</li>
+        </ul>
+        <div class="deliverable"><strong>Deliverable:</strong> a non-engineer IT analyst can manage the app catalog without engineering help.</div>
+      </div>
+    </div>
+
+    <div class="phase">
+      <div class="phase-num">4</div>
+      <div>
+        <h3>Request workflow service + Slack bot</h3>
+        <div class="phase-meta">Weeks 5–6 · Track B</div>
+        <ul>
+          <li>Wire the existing intake form (Approach 1) to a new <code>/requests</code> API.</li>
+          <li>On submit: ledger lookup → reclaim candidates → routed to owner via Slack with one-click approve/deny.</li>
+          <li>Owner decisions write to <code>access_requests</code> with full context. Approvals fan out: Lumos webhook, manual ticket, or auto-suspend-then-grant for reclaim flows.</li>
+          <li>Implement SLA timers, primary→backup escalation, and per-owner SLA reporting.</li>
+        </ul>
+        <div class="deliverable"><strong>Deliverable:</strong> end-to-end request flow works for a non-Lumos app, including reclaim-before-grant logic.</div>
+      </div>
+    </div>
+
+    <div class="phase">
+      <div class="phase-num">5</div>
+      <div>
+        <h3>Scheduled audits + reclaim digests</h3>
+        <div class="phase-meta">Week 7</div>
+        <ul>
+          <li>Weekly anomaly job: detect assignments without prior request records (shadow provisioning) and alert security.</li>
+          <li>Monthly reclaim digest per owner: same query as Approach 1's digest, now read from the ledger.</li>
+          <li>Pre-renewal right-sizing: for any app with renewal in &lt;60 days, generate a recommendation report.</li>
+          <li>Hook all jobs into Sentry + on-call paging for failures.</li>
+        </ul>
+        <div class="deliverable"><strong>Deliverable:</strong> "audit our SaaS" becomes "open the dashboard" plus three scheduled emails landing every week.</div>
+      </div>
+    </div>
+
+    <div class="phase">
+      <div class="phase-num">6</div>
+      <div>
+        <h3>Pilot, harden, document, hand off</h3>
+        <div class="phase-meta">Week 8 (or 9–10 with one engineer)</div>
+        <ul>
+          <li>Pilot on the top 10 long-tail apps. Measure: MTTA, reclaim count, owner satisfaction, audit-on-demand time.</li>
+          <li>Add the 11–25 next apps via the connector framework — should take ≤2 hours per app at this point.</li>
+          <li>Write runbooks: connector authoring, CSV onboarding, owner escalation, anomaly response.</li>
+          <li>Decide ownership: who owns the service for the next year? Set up on-call rotation if it has any.</li>
+        </ul>
+        <div class="deliverable"><strong>Deliverable:</strong> 25 long-tail apps in production; service is documented, on-callable, and owned by a named team.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="container">
+    <div class="eyebrow">Risks & mitigations</div>
+    <h2>The traps and how we avoid them.</h2>
+
+    <div class="grid-2">
+      <div class="card risk-card">
+        <span class="risk-dot high"></span>
+        <div>
+          <h4>Scope creep into "real IGA"</h4>
+          <p>Once you have user data, every adjacent feature looks easy. Suddenly you're rebuilding Lumos.</p>
+          <div class="mitigation"><strong>Mitigation:</strong> charter the service explicitly as "non-Lumos apps only"; any feature already shipped by Lumos goes on a "no-build" list; quarterly review against the charter.</div>
+        </div>
+      </div>
+
+      <div class="card risk-card">
+        <span class="risk-dot med"></span>
+        <div>
+          <h4>CSV freshness</h4>
+          <p>Ledger accuracy depends on owners uploading their CSVs. They won't always.</p>
+          <div class="mitigation"><strong>Mitigation:</strong> stale-data SLAs surfaced in the dashboard ("last reconciled 47 days ago"); auto-nag in Slack; degrade gracefully — never claim freshness you don't have.</div>
+        </div>
+      </div>
+
+      <div class="card risk-card">
+        <span class="risk-dot med"></span>
+        <div>
+          <h4>Connector maintenance burden</h4>
+          <p>Vendor APIs change. SCIM endpoints break. Every connector is something to maintain.</p>
+          <div class="mitigation"><strong>Mitigation:</strong> shared connector framework so changes are localized; per-connector smoke tests in CI; quarterly connector-health review; prefer SCIM over custom API integrations.</div>
+        </div>
+      </div>
+
+      <div class="card risk-card">
+        <span class="risk-dot med"></span>
+        <div>
+          <h4>Owner buy-in</h4>
+          <p>App owners may resist taking ownership of approvals or uploading CSVs. The system fails without them.</p>
+          <div class="mitigation"><strong>Mitigation:</strong> co-design with 3 friendly owners before broader rollout; show them the renewal-savings number; surface owner SLA in operational reviews so it's social.</div>
+        </div>
+      </div>
+
+      <div class="card risk-card">
+        <span class="risk-dot high"></span>
+        <div>
+          <h4>Compliance/security misuse</h4>
+          <p>You're now the system of record for who has access to what. That's audit-relevant data.</p>
+          <div class="mitigation"><strong>Mitigation:</strong> RBAC from day one; row-level security where appropriate; audit log of all reads on sensitive views; security review before pilot; retention policy on decision logs.</div>
+        </div>
+      </div>
+
+      <div class="card risk-card">
+        <span class="risk-dot med"></span>
+        <div>
+          <h4>The "owned service" tax</h4>
+          <p>Once it's real, it has to stay up. On-call, monitoring, dependency upgrades — none free.</p>
+          <div class="mitigation"><strong>Mitigation:</strong> use boring tech (Postgres, FastAPI, Retool) so any engineer can fix it; minimize dependencies; use managed services (RDS, Temporal Cloud) over self-hosted; budget 10% of an engineer's time for ongoing care.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="alt" id="metrics">
+  <div class="container">
+    <div class="eyebrow">Success metrics</div>
+    <h2>What "working" looks like at 90 days post-launch.</h2>
+    <p class="section-lead">Most metrics are downstream of the ledger and decision log — i.e., the system measures itself.</p>
+
+    <div class="grid-3">
+      <div class="card metric-card">
+        <div class="metric-target">25+</div>
+        <div class="metric-name">Long-tail apps reconciled nightly</div>
+        <div class="metric-detail">Out of an estimated 40–60 total. Coverage of 90% of long-tail request volume.</div>
+      </div>
+      <div class="card metric-card">
+        <div class="metric-target">−80%</div>
+        <div class="metric-name">% of access requests touching IT triage</div>
+        <div class="metric-detail">Owner self-service through Slack approval; IT only handles exceptions.</div>
+      </div>
+      <div class="card metric-card">
+        <div class="metric-target">$50–150k</div>
+        <div class="metric-name">Annualized license savings (target)</div>
+        <div class="metric-detail">From reclaimed seats + right-sized renewals. Tracked in a "savings ledger" view.</div>
+      </div>
+      <div class="card metric-card">
+        <div class="metric-target">&lt; 10 min</div>
+        <div class="metric-name">Audit-on-demand time</div>
+        <div class="metric-detail">"Show me everyone with access to App X" goes from a 4-week project to a dashboard query.</div>
+      </div>
+      <div class="card metric-card">
+        <div class="metric-target">100%</div>
+        <div class="metric-name">Approvals with reclaim context</div>
+        <div class="metric-detail">Every approval message carries current ledger state, not stale data.</div>
+      </div>
+      <div class="card metric-card">
+        <div class="metric-target">≤ 2 hrs</div>
+        <div class="metric-name">Time to onboard a new app</div>
+        <div class="metric-detail">After framework matures: catalog row + connector config + first reconciliation.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="container">
+    <div class="eyebrow">Next steps</div>
+    <h2>Decisions to make before you start.</h2>
+    <ul class="clean">
+      <li><strong style="margin-right:8px">1.</strong> Confirm Approach 1 is in flight (or already shipped) — its registry and intake form are the foundation here.</li>
+      <li><strong style="margin-right:8px">2.</strong> Pick the runtime: managed Postgres + Cloud Run/ECS is the lowest-friction path. Avoid k8s unless you already run it.</li>
+      <li><strong style="margin-right:8px">3.</strong> Decide single-engineer (10–12 weeks) vs. two-engineer parallel tracks (8 weeks) and stage funding accordingly.</li>
+      <li><strong style="margin-right:8px">4.</strong> Loop security in early. The data model is identity-adjacent; getting their sign-off on retention and RBAC saves a month of rework later.</li>
+      <li><strong style="margin-right:8px">5.</strong> Identify the named owner team before kickoff. "We'll figure it out" is how internal tools die.</li>
+    </ul>
+    <div class="callout" style="margin-top:24px">
+      <p><strong>Strategic note:</strong> the data plane built here is also the data plane Approach 3 needs. If you ship this and later move to Approach 3, you don't rebuild — you extend by adding warehouse offload and the universal headless connector. Nothing is wasted.</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container row">
+    <a class="brand" href="#"><span class="brand-mark">PS</span>Project Shepherd · Approach 2</a>
+    <span class="meta">IGA-Lite plan · Internal shepherd service for long-tail SaaS</span>
+  </div>
+</footer>
+
+</body>
+</html>

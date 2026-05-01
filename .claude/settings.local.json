@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(mkdir -p ~/.claude/ftm-state)",
+      "Bash(printf 'small task: single HTML deliverable per user request')",
+      "Bash(echo \"brainstorm-deliverable: 3 GoFundMe-styled HTML plan docs scoped by user request after design approval\")",
+      "Bash(printf 'brainstorming spec write 2026-04-27 knowledge-capture-and-search-design\\\\n')"
+    ]
+  }
+}

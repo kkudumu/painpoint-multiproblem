@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fix Mobile Passkey/2FA Enrollment — Okta + Kandji</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --gfm-green: #02a95c;
+  --gfm-green-dark: #017d44;
+  --gfm-green-darker: #00592e;
+  --gfm-green-soft: #e6f8ee;
+  --gfm-cream: #fbf8f3;
+  --gfm-cream-warm: #f4ede2;
+  --ink: #15202b;
+  --ink-soft: #4a5563;
+  --ink-mute: #6b7684;
+  --line: #e8e2d5;
+  --white: #ffffff;
+  --shadow-card: 0 1px 2px rgba(20,32,43,.04), 0 8px 24px rgba(20,32,43,.06);
+  --shadow-cta: 0 4px 12px rgba(2,169,92,.32);
+  --radius-sm: 12px;
+  --radius: 20px;
+  --radius-lg: 28px;
+  --radius-pill: 999px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: var(--gfm-cream);
+  color: var(--ink);
+  font-size: 17px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+code {
+  font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+  font-size: 0.9em;
+  background: rgba(2,169,92,.08);
+  color: var(--gfm-green-darker);
+  padding: 2px 6px;
+  border-radius: 6px;
+}
+.solution-card.featured code {
+  background: rgba(255,255,255,.14);
+  color: #c5f3d8;
+}
+
+/* Top nav */
+.nav {
+  background: var(--white);
+  border-bottom: 1px solid var(--line);
+  padding: 14px 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  font-size: 22px;
+  letter-spacing: -0.02em;
+  color: var(--gfm-green);
+}
+.brand-mark {
+  width: 32px; height: 32px;
+  background: var(--gfm-green);
+  border-radius: 8px;
+  display: grid; place-items: center;
+  color: white;
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: 0;
+}
+.nav-links { display: flex; gap: 28px; align-items: center; }
+.nav-links a {
+  color: var(--ink);
+  text-decoration: none;
+  font-weight: 500;
+  font-size: 15px;
+  transition: color .15s ease;
+}
+.nav-links a:hover { color: var(--gfm-green); }
+.nav-cta {
+  background: var(--gfm-green);
+  color: white !important;
+  padding: 10px 20px;
+  border-radius: var(--radius-pill);
+  font-weight: 600;
+}
+.nav-cta:hover { background: var(--gfm-green-dark) !important; }
+
+/* Hero */
+.hero {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 56px 28px 48px;
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 64px;
+  align-items: start;
+}
+.hero h1 {
+  font-family: 'Fraunces', Georgia, serif;
+  font-weight: 500;
+  font-size: clamp(40px, 5.5vw, 64px);
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+  margin-bottom: 20px;
+}
+.hero h1 em {
+  font-style: italic;
+  font-weight: 600;
+  color: var(--gfm-green-darker);
+}
+.hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--gfm-green-soft);
+  color: var(--gfm-green-darker);
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 8px 14px;
+  border-radius: var(--radius-pill);
+  margin-bottom: 24px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.hero-eyebrow::before {
+  content: "";
+  width: 8px; height: 8px;
+  background: var(--gfm-green);
+  border-radius: 50%;
+  box-shadow: 0 0 0 4px rgba(2,169,92,.18);
+  animation: pulse 2.4s infinite;
+}
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.55; transform: scale(0.82); }
+}
+.hero p.lede {
+  font-size: 19px;
+  color: var(--ink-soft);
+  max-width: 580px;
+  margin-bottom: 36px;
+}
+.hero-stats {
+  display: flex;
+  gap: 36px;
+  margin-top: 36px;
+  padding-top: 28px;
+  border-top: 1px solid var(--line);
+}
+.stat .num {
+  font-family: 'Fraunces', serif;
+  font-size: 32px;
+  font-weight: 700;
+  color: var(--gfm-green-darker);
+  line-height: 1;
+  letter-spacing: -0.01em;
+}
+.stat .label {
+  font-size: 12px;
+  color: var(--ink-mute);
+  margin-top: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 500;
+}
+
+/* Goal card (gofundme-style fundraiser sidebar) */
+.goal-card {
+  background: var(--white);
+  border-radius: var(--radius-lg);
+  padding: 28px;
+  box-shadow: var(--shadow-card);
+  position: sticky;
+  top: 92px;
+}
+.goal-amount {
+  font-family: 'Fraunces', serif;
+  font-size: 30px;
+  font-weight: 700;
+  color: var(--ink);
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+.goal-amount .of {
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 500;
+  font-size: 15px;
+  color: var(--ink-mute);
+  margin-left: 4px;
+  display: block;
+  margin-top: 4px;
+  letter-spacing: 0;
+}
+.progress-bar {
+  width: 100%;
+  height: 10px;
+  background: var(--gfm-cream-warm);
+  border-radius: var(--radius-pill);
+  margin: 18px 0 12px;
+  overflow: hidden;
+  position: relative;
+}
+.progress-fill {
+  height: 100%;
+  width: 2%;
+  background: linear-gradient(90deg, var(--gfm-green) 0%, #00c46a 100%);
+  border-radius: var(--radius-pill);
+}
+.goal-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  color: var(--ink-mute);
+  font-weight: 500;
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 16px 28px;
+  border-radius: var(--radius-pill);
+  border: none;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  transition: all 0.18s ease;
+}
+.btn-primary {
+  background: var(--gfm-green);
+  color: white;
+  box-shadow: var(--shadow-cta);
+  width: 100%;
+  margin-top: 22px;
+  padding: 18px 28px;
+  font-size: 17px;
+}
+.btn-primary:hover {
+  background: var(--gfm-green-dark);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(2,169,92,.42);
+}
+.btn-ghost {
+  background: var(--gfm-cream-warm);
+  color: var(--ink);
+  width: 100%;
+  margin-top: 10px;
+  padding: 14px 28px;
+  font-size: 15px;
+}
+.btn-ghost:hover { background: #ebe2cf; }
+
+.goal-supporter {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 24px;
+  padding-top: 22px;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+  color: var(--ink-soft);
+  line-height: 1.4;
+}
+.avatar {
+  width: 38px; height: 38px;
+  border-radius: 50%;
+  background: var(--gfm-green-soft);
+  display: grid; place-items: center;
+  font-weight: 700;
+  color: var(--gfm-green-darker);
+  font-size: 13px;
+  flex-shrink: 0;
+}
+
+/* Section base */
+.section {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 56px 28px;
+}
+.section-eyebrow {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--gfm-green-darker);
+  margin-bottom: 14px;
+}
+.section h2 {
+  font-family: 'Fraunces', serif;
+  font-size: clamp(30px, 4vw, 44px);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  margin-bottom: 18px;
+  line-height: 1.1;
+}
+.section h2 em {
+  font-style: italic;
+  color: var(--gfm-green-darker);
+}
+.section .sub {
+  color: var(--ink-soft);
+  font-size: 18px;
+  max-width: 760px;
+  margin-bottom: 40px;
+}
+.section .sub em { font-style: italic; color: var(--ink); }
+
+/* Problem callout */
+.problem {
+  background: var(--white);
+  border-radius: var(--radius-lg);
+  padding: 44px 48px;
+  box-shadow: var(--shadow-card);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 56px;
+  align-items: center;
+}
+.problem-quote {
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-weight: 500;
+  font-size: 24px;
+  line-height: 1.4;
+  color: var(--ink);
+  position: relative;
+  padding-left: 24px;
+  border-left: 4px solid var(--gfm-green);
+}
+.problem-quote .who {
+  display: block;
+  font-style: normal;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  color: var(--ink-mute);
+  margin-top: 14px;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+.problem-list {
+  list-style: none;
+}
+.problem-list li {
+  padding: 14px 0;
+  border-bottom: 1px dashed var(--line);
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  font-size: 15px;
+  color: var(--ink-soft);
+  line-height: 1.45;
+}
+.problem-list li:last-child { border-bottom: none; }
+.problem-list li::before {
+  content: "✕";
+  color: #c43d3d;
+  font-weight: 700;
+  flex-shrink: 0;
+  font-size: 12px;
+  background: #fce8e8;
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  display: grid; place-items: center;
+  margin-top: 2px;
+}
+.problem-list strong { color: var(--ink); }
+
+/* Solutions */
+.solutions {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  margin-top: 40px;
+}
+.solution-card {
+  background: var(--white);
+  border-radius: var(--radius-lg);
+  padding: 32px;
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.solution-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 4px 8px rgba(20,32,43,.06), 0 18px 44px rgba(20,32,43,.1);
+}
+.solution-card.featured {
+  background: linear-gradient(165deg, #073e1f 0%, #0a5429 100%);
+  color: white;
+}
+.solution-card.featured .sol-title { color: white; }
+.solution-card.featured .sol-body { color: rgba(255,255,255,0.82); }
+.solution-card.featured .sol-list li { color: rgba(255,255,255,0.92); }
+.solution-card.featured .sol-list strong { color: white; }
+.solution-card.featured .tradeoff-label { color: rgba(255,255,255,0.55); }
+.solution-card.featured .tradeoffs {
+  border-top-color: rgba(255,255,255,0.15);
+  color: rgba(255,255,255,0.86);
+}
+.phase-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 7px 13px;
+  border-radius: var(--radius-pill);
+  background: var(--gfm-green-soft);
+  color: var(--gfm-green-darker);
+  width: fit-content;
+  margin-bottom: 22px;
+}
+.solution-card.featured .phase-badge {
+  background: rgba(255,255,255,0.14);
+  color: #c5f3d8;
+}
+.phase-badge .dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--gfm-green);
+}
+.solution-card.featured .phase-badge .dot { background: #6ce6a3; }
+.sol-icon {
+  width: 56px; height: 56px;
+  background: var(--gfm-green-soft);
+  border-radius: 16px;
+  display: grid; place-items: center;
+  margin-bottom: 22px;
+  font-size: 28px;
+}
+.solution-card.featured .sol-icon { background: rgba(255,255,255,0.12); }
+.sol-title {
+  font-family: 'Fraunces', serif;
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.2;
+  margin-bottom: 14px;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+}
+.sol-body {
+  font-size: 15px;
+  color: var(--ink-soft);
+  margin-bottom: 22px;
+  line-height: 1.5;
+}
+.sol-list {
+  list-style: none;
+  margin-bottom: 24px;
+}
+.sol-list li {
+  padding: 9px 0;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+.sol-list li::before {
+  content: "→";
+  color: var(--gfm-green);
+  font-weight: 700;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+.solution-card.featured .sol-list li::before { color: #6ce6a3; }
+.sol-list strong { color: var(--ink); font-weight: 600; }
+.tradeoffs {
+  margin-top: auto;
+  padding-top: 22px;
+  border-top: 1px solid var(--line);
+  font-size: 13.5px;
+  color: var(--ink-soft);
+  line-height: 1.55;
+}
+.tradeoff-label {
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--ink-mute);
+  margin-bottom: 8px;
+  display: block;
+}
+
+/* Roadmap */
+.roadmap {
+  background: linear-gradient(180deg, var(--gfm-cream) 0%, var(--gfm-cream-warm) 100%);
+  border-radius: var(--radius-lg);
+  padding: 56px 48px 64px;
+  margin-top: 24px;
+  border: 1px solid var(--line);
+}
+.roadmap-track {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  position: relative;
+  margin-top: 64px;
+}
+.roadmap-track::before {
+  content: "";
+  position: absolute;
+  top: 28px;
+  left: 12%;
+  right: 12%;
+  height: 2px;
+  background: repeating-linear-gradient(90deg, var(--gfm-green) 0 8px, transparent 8px 16px);
+  z-index: 0;
+}
+.phase {
+  position: relative;
+  text-align: center;
+  background: var(--white);
+  border-radius: var(--radius);
+  padding: 0 24px 24px;
+  box-shadow: var(--shadow-card);
+  z-index: 1;
+}
+.phase-num {
+  width: 56px; height: 56px;
+  border-radius: 50%;
+  background: var(--gfm-green);
+  color: white;
+  font-family: 'Fraunces', serif;
+  font-size: 24px;
+  font-weight: 700;
+  display: grid; place-items: center;
+  margin: -28px auto 18px;
+  box-shadow: var(--shadow-cta);
+  border: 4px solid var(--gfm-cream);
+}
+.phase h4 {
+  font-family: 'Fraunces', serif;
+  font-size: 22px;
+  font-weight: 600;
+  margin-bottom: 8px;
+  letter-spacing: -0.01em;
+  margin-top: 14px;
+}
+.phase p {
+  font-size: 14.5px;
+  color: var(--ink-soft);
+  margin-bottom: 16px;
+  line-height: 1.5;
+}
+.phase-tag {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--gfm-green-soft);
+  color: var(--gfm-green-darker);
+  letter-spacing: 0.02em;
+}
+
+/* Comparison */
+.compare {
+  background: var(--white);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-card);
+  margin-top: 40px;
+}
+.compare-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.compare-table th, .compare-table td {
+  padding: 18px 24px;
+  text-align: left;
+  font-size: 14.5px;
+  border-bottom: 1px solid var(--line);
+}
+.compare-table thead {
+  background: var(--gfm-cream);
+}
+.compare-table th {
+  font-family: 'Fraunces', serif;
+  font-weight: 600;
+  color: var(--ink);
+  font-size: 15px;
+}
+.compare-table td:first-child {
+  font-weight: 600;
+  color: var(--ink);
+}
+.compare-table tr:last-child td { border-bottom: none; }
+.pill {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: var(--radius-pill);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+.pill.low { background: #e6f8ee; color: #017d44; }
+.pill.med { background: #fff3dc; color: #8a5a00; }
+.pill.high { background: #fce8e8; color: #c43d3d; }
+
+/* Final CTA */
+.final-cta {
+  background: linear-gradient(135deg, var(--gfm-green-darker) 0%, var(--gfm-green) 100%);
+  border-radius: var(--radius-lg);
+  padding: 72px 48px;
+  text-align: center;
+  color: white;
+  position: relative;
+  overflow: hidden;
+  margin-top: 24px;
+}
+.final-cta::before, .final-cta::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.06);
+  pointer-events: none;
+}
+.final-cta::before {
+  width: 340px; height: 340px;
+  top: -130px; right: -90px;
+}
+.final-cta::after {
+  width: 240px; height: 240px;
+  bottom: -110px; left: -70px;
+}
+.final-cta h2 {
+  font-family: 'Fraunces', serif;
+  font-size: clamp(30px, 4vw, 42px);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  margin-bottom: 18px;
+  color: white;
+  position: relative;
+}
+.final-cta p {
+  font-size: 18px;
+  max-width: 580px;
+  margin: 0 auto 32px;
+  opacity: 0.92;
+  position: relative;
+  line-height: 1.5;
+}
+.btn-light {
+  background: white;
+  color: var(--gfm-green-darker);
+  padding: 18px 36px;
+  font-size: 16.5px;
+  position: relative;
+  font-weight: 700;
+}
+.btn-light:hover {
+  background: #f4f4f0;
+  transform: translateY(-2px);
+}
+
+/* Footer */
+.footer {
+  text-align: center;
+  padding: 48px 28px 36px;
+  font-size: 13px;
+  color: var(--ink-mute);
+}
+.footer .heart { color: var(--gfm-green); }
+
+/* Responsive */
+@media (max-width: 900px) {
+  .hero { grid-template-columns: 1fr; gap: 32px; padding: 40px 22px 32px; }
+  .goal-card { position: static; }
+  .problem { grid-template-columns: 1fr; padding: 32px; gap: 32px; }
+  .solutions { grid-template-columns: 1fr; }
+  .roadmap-track { grid-template-columns: 1fr; gap: 56px; }
+  .roadmap-track::before { display: none; }
+  .roadmap { padding: 36px 24px 44px; }
+  .compare-table th:nth-child(n+3),
+  .compare-table td:nth-child(n+3) { display: none; }
+  .nav-links a:not(.nav-cta) { display: none; }
+  .section { padding: 40px 22px; }
+  .final-cta { padding: 48px 28px; }
+  .hero-stats { flex-wrap: wrap; gap: 24px; }
+}
+
+/* Entrance */
+.fade-in {
+  opacity: 0;
+  transform: translateY(12px);
+  animation: fadeIn 0.7s ease forwards;
+}
+@keyframes fadeIn { to { opacity: 1; transform: translateY(0); } }
+.delay-1 { animation-delay: 0.12s; }
+.delay-2 { animation-delay: 0.22s; }
+.delay-3 { animation-delay: 0.32s; }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="brand">
+    <div class="brand-mark">2F</div>
+    <span>SecureEnroll</span>
+  </div>
+  <div class="nav-links">
+    <a href="#problem">Problem</a>
+    <a href="#solutions">Solutions</a>
+    <a href="#roadmap">Roadmap</a>
+    <a href="#start" class="nav-cta">Start Phase 1</a>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="fade-in">
+    <span class="hero-eyebrow">Active campaign · IT Engineering</span>
+    <h1>Help us fix mobile <em>passkey enrollment</em> for the people it keeps failing.</h1>
+    <p class="lede">Most employees enroll their phone for 2FA without thinking about it. For some, the same flow silently breaks — the push never arrives, the magic link doesn't open the app, and the help desk re-runs the wizard until something sticks. This is the plan to make it work for everyone.</p>
+    <div class="hero-stats">
+      <div class="stat">
+        <div class="num">Mode A</div>
+        <div class="label">Failure pattern</div>
+      </div>
+      <div class="stat">
+        <div class="num">3</div>
+        <div class="label">Phase rollout</div>
+      </div>
+      <div class="stat">
+        <div class="num">Okta&nbsp;+&nbsp;Kandji</div>
+        <div class="label">Stack</div>
+      </div>
+    </div>
+  </div>
+
+  <aside class="goal-card fade-in delay-1">
+    <div class="goal-amount">0 phases <span class="of">of 3 shipped</span></div>
+    <div class="progress-bar"><div class="progress-fill"></div></div>
+    <div class="goal-meta">
+      <span>0% complete</span>
+      <span>~6 weeks total</span>
+    </div>
+    <a href="#start" class="btn btn-primary">Kick off Phase 1</a>
+    <a href="#solutions" class="btn btn-ghost">Read all solutions</a>
+    <div class="goal-supporter">
+      <div class="avatar">IT</div>
+      <div>Owned by <strong>IT Engineering · Identity</strong><br><span style="color:var(--ink-mute)">Reviewed by Help Desk Lead</span></div>
+    </div>
+  </aside>
+</section>
+
+<section class="section" id="problem">
+  <div class="section-eyebrow">The story</div>
+  <h2>The push notification that never arrived.</h2>
+  <p class="sub">When mobile passkey/2FA enrollment fails for an employee on Okta + Kandji, it almost always fails at the <em>delivery layer</em> — before the user can even start the credential ceremony. We've classified the dominant failure mode (Mode&nbsp;A) and the four sub-causes that hide inside it.</p>
+
+  <div class="problem">
+    <blockquote class="problem-quote">
+      "I clicked the email but Okta Verify just opened to a blank screen. Help desk had me try three times before it stuck."
+      <span class="who">— composite of recent tickets</span>
+    </blockquote>
+    <ul class="problem-list">
+      <li><span><strong>APNs delivery flakiness</strong> — push silently dropped before reaching the device.</span></li>
+      <li><span><strong>Okta Verify not installed</strong> — enrollment link tries to deep-link into an app that isn't there.</span></li>
+      <li><span><strong>Universal-link handoff broken</strong> — Mail → Safari → Okta Verify chain breaks at one of three handoffs.</span></li>
+      <li><span><strong>Wrong-org or activation expired</strong> — link bounces or lands on the wrong tenant.</span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="section" id="solutions">
+  <div class="section-eyebrow">Three approaches</div>
+  <h2>Three solutions, three layers.</h2>
+  <p class="sub">Each tackles a different layer of the problem: <em>measure</em> what's actually breaking, <em>prevent</em> the breakage at the device, and <em>redesign</em> the path so the fragile handoff goes away. We recommend running them in this order.</p>
+
+  <div class="solutions">
+
+    <article class="solution-card fade-in">
+      <span class="phase-badge"><span class="dot"></span>Phase 1 · Ship first</span>
+      <div class="sol-icon">📊</div>
+      <h3 class="sol-title">Observability + a deterministic fallback</h3>
+      <p class="sol-body">Stop the help desk from masking the problem with retries. Make every enrollment failure visible, attributable, and recoverable.</p>
+      <ul class="sol-list">
+        <li>Saved Okta System Log query on <code>user.authenticator.enroll</code> failures, tagged by reason and user-agent</li>
+        <li>Cross-reference with Kandji device record (Okta Verify install state, OS version, last check-in)</li>
+        <li>Help-desk runbook that diagnoses any failure in &lt;60 seconds</li>
+        <li>Sanctioned fallback: pre-provisioned <strong>FIDO2 keys</strong> at the help desk plus scoped bypass codes with strict TTL</li>
+      </ul>
+      <div class="tradeoffs">
+        <span class="tradeoff-label">Tradeoff</span>
+        Lowest effort, fastest to ship. Doesn't fix the root cause — but it tells us exactly which sub-cause dominates so we know Phase 2 actually worked.
+      </div>
+    </article>
+
+    <article class="solution-card featured fade-in delay-1">
+      <span class="phase-badge"><span class="dot"></span>Phase 2 · Structural fix</span>
+      <div class="sol-icon">📱</div>
+      <h3 class="sol-title">Zero-touch pre-stage via Kandji</h3>
+      <p class="sol-body">Make the phone arrive at enrollment time already loaded and configured, so there's nothing left to "deliver."</p>
+      <ul class="sol-list">
+        <li>Push <strong>Okta Verify</strong> as a Managed App via Kandji before any user link is sent</li>
+        <li>Deploy Managed App Configuration with <code>OrgUrl</code> pre-set — short-circuits the activation deep link</li>
+        <li>Kandji Library Item that verifies Okta Verify presence and reports non-compliance to the help desk</li>
+        <li>APNs certificate health monitoring plus a <strong>"New Hire" Blueprint</strong> that gates Okta access until enrollment is confirmed</li>
+      </ul>
+      <div class="tradeoffs">
+        <span class="tradeoff-label">Tradeoff</span>
+        Highest engineering effort, but eliminates the largest class of "didn't work." Covers the managed Apple fleet only — BYOD still needs a different path.
+      </div>
+    </article>
+
+    <article class="solution-card fade-in delay-2">
+      <span class="phase-badge"><span class="dot"></span>Phase 3 · Endgame</span>
+      <div class="sol-icon">🔑</div>
+      <h3 class="sol-title">FastPass + passkey re-route</h3>
+      <p class="sol-body">Replace the brittle email → Safari → Universal Link → Okta Verify chain with a path that doesn't depend on push or deep links at all.</p>
+      <ul class="sol-list">
+        <li>Force enrollment through Okta End-User Dashboard → Settings → QR scan from inside Okta Verify</li>
+        <li>Enable <strong>FastPass with platform passkey</strong> — WebAuthn + platform attestation, no push, no APNs</li>
+        <li>Issue FIDO2 keys (e.g. YubiKey 5C NFC) as bootstrap factor for BYOD and edge cases</li>
+        <li>Deprecate the email enrollment magic-link path entirely</li>
+      </ul>
+      <div class="tradeoffs">
+        <span class="tradeoff-label">Tradeoff</span>
+        Mostly Okta policy + process. Architecturally immune to Mode A failures. Requires iOS 16+ / macOS 13+ and a UX shift users need to learn.
+      </div>
+    </article>
+
+  </div>
+</section>
+
+<section class="section" id="roadmap">
+  <div class="section-eyebrow">Recommended sequence</div>
+  <h2>3 → 1 → 2: ship in the order that <em>compounds</em>.</h2>
+  <p class="sub">Start with observability so we can prove every later phase actually moved the needle. Then ship the structural fix where most users live (the managed Apple fleet). Finish with the redesign that makes Mode A architecturally impossible.</p>
+
+  <div class="roadmap">
+    <div class="roadmap-track">
+      <div class="phase">
+        <div class="phase-num">1</div>
+        <h4>Observe</h4>
+        <p>Make every failure visible. Give the help desk a known-good fallback while we fix the rest.</p>
+        <span class="phase-tag">~1 week · low risk</span>
+      </div>
+      <div class="phase">
+        <div class="phase-num">2</div>
+        <h4>Pre-stage</h4>
+        <p>Kandji delivers app and config before the user clicks anything. Most "didn't work" tickets disappear.</p>
+        <span class="phase-tag">~3 weeks · medium risk</span>
+      </div>
+      <div class="phase">
+        <div class="phase-num">3</div>
+        <h4>Re-route</h4>
+        <p>Move primary factor to FastPass passkey. Retire the email magic-link path entirely.</p>
+        <span class="phase-tag">~2 weeks · low risk after 1+2</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-eyebrow">At a glance</div>
+  <h2>Compare the three at the same level.</h2>
+  <p class="sub">If you only have time to ship one thing, ship Phase 1. If you have a quarter, ship all three in the recommended order.</p>
+
+  <div class="compare">
+    <table class="compare-table">
+      <thead>
+        <tr>
+          <th>Solution</th>
+          <th>Effort</th>
+          <th>Time to value</th>
+          <th>Coverage</th>
+          <th>Fixes root cause?</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Observability + fallback</td>
+          <td><span class="pill low">Low</span></td>
+          <td>Days</td>
+          <td>Whole org</td>
+          <td>No — diagnoses it</td>
+        </tr>
+        <tr>
+          <td>Kandji zero-touch</td>
+          <td><span class="pill high">High</span></td>
+          <td>~3 weeks</td>
+          <td>Managed Apple only</td>
+          <td>Yes — for delivery layer</td>
+        </tr>
+        <tr>
+          <td>FastPass passkey re-route</td>
+          <td><span class="pill med">Medium</span></td>
+          <td>~2 weeks</td>
+          <td>Whole org (iOS 16+ / macOS 13+)</td>
+          <td>Yes — eliminates the path</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="section" id="start">
+  <div class="final-cta">
+    <h2>Start with what gives us sight.</h2>
+    <p>Phase 1 is days of work and turns "sometimes doesn't work" into a measurable, attributable failure mode. It also gives the help desk a sanctioned fallback so the pain stops while we fix the rest.</p>
+    <a href="#" class="btn btn-light">Kick off Phase 1: Observability</a>
+  </div>
+</section>
+
+<footer class="footer">
+  Internal IT Engineering doc · Mobile passkey/2FA enrollment · Owned by Identity team <span class="heart">●</span> 2026-04-26
+</footer>
+
+</body>
+</html>

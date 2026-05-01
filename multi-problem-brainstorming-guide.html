@@ -1,0 +1,1675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Multi-Part Problems — The Brainstorming Playbook</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400&family=DM+Serif+Display:ital@0;1&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    /* ─── DESIGN TOKENS ─────────────────────────────────────────── */
+    :root {
+      --green-50:  #f0fdf7;
+      --green-100: #dcfcec;
+      --green-200: #aaface;
+      --green-400: #34d399;
+      --green-500: #10b981;
+      --green-600: #02a95c;  /* GoFundMe signature */
+      --green-700: #027a42;
+      --green-800: #015c32;
+      --orange:    #f97316;
+      --orange-lt: #fff7ed;
+      --blue:      #2563eb;
+      --blue-lt:   #eff6ff;
+      --purple:    #7c3aed;
+      --purple-lt: #f5f3ff;
+      --pink:      #db2777;
+      --pink-lt:   #fdf2f8;
+      --gray-50:   #f9fafb;
+      --gray-100:  #f3f4f6;
+      --gray-200:  #e5e7eb;
+      --gray-300:  #d1d5db;
+      --gray-400:  #9ca3af;
+      --gray-500:  #6b7280;
+      --gray-600:  #4b5563;
+      --gray-700:  #374151;
+      --gray-800:  #1f2937;
+      --gray-900:  #111827;
+      --white:     #ffffff;
+      --shadow-sm: 0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.06);
+      --shadow-md: 0 4px 6px -1px rgba(0,0,0,.07), 0 2px 4px -1px rgba(0,0,0,.05);
+      --shadow-lg: 0 10px 25px -3px rgba(0,0,0,.08), 0 4px 10px -2px rgba(0,0,0,.05);
+      --shadow-xl: 0 20px 40px -4px rgba(0,0,0,.10), 0 8px 16px -4px rgba(0,0,0,.06);
+      --radius:    12px;
+      --radius-lg: 20px;
+      --radius-xl: 28px;
+    }
+
+    /* ─── RESET & BASE ──────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; font-size: 16px; }
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: var(--gray-50);
+      color: var(--gray-800);
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--green-600); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .875em;
+      background: var(--gray-100);
+      border: 1px solid var(--gray-200);
+      border-radius: 6px;
+      padding: 2px 7px;
+    }
+
+    /* ─── NAVIGATION ────────────────────────────────────────────── */
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255,255,255,.95);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--gray-200);
+      padding: 0 2rem;
+    }
+    .nav-inner {
+      max-width: 1140px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+    }
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: .6rem;
+      font-weight: 800;
+      font-size: 1.1rem;
+      color: var(--gray-900);
+    }
+    .nav-brand .dot {
+      width: 10px; height: 10px;
+      background: var(--green-600);
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .nav-links {
+      display: flex;
+      gap: 1.5rem;
+      list-style: none;
+      font-size: .875rem;
+      font-weight: 600;
+    }
+    .nav-links a { color: var(--gray-600); transition: color .2s; }
+    .nav-links a:hover { color: var(--green-600); text-decoration: none; }
+    .nav-cta {
+      background: var(--green-600);
+      color: var(--white) !important;
+      padding: .45rem 1.1rem;
+      border-radius: 50px;
+      transition: background .2s, transform .15s;
+    }
+    .nav-cta:hover { background: var(--green-700) !important; transform: translateY(-1px); }
+
+    /* ─── HERO ──────────────────────────────────────────────────── */
+    .hero {
+      background: linear-gradient(160deg, #f0fdf7 0%, #ffffff 50%, #fdf2f8 100%);
+      border-bottom: 1px solid var(--gray-200);
+      padding: 6rem 2rem 5rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: -120px; right: -120px;
+      width: 500px; height: 500px;
+      background: radial-gradient(circle, rgba(2,169,92,.12) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .hero::after {
+      content: '';
+      position: absolute;
+      bottom: -80px; left: -80px;
+      width: 400px; height: 400px;
+      background: radial-gradient(circle, rgba(219,39,119,.08) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .hero-inner {
+      max-width: 860px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+    }
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: .5rem;
+      background: var(--green-100);
+      color: var(--green-700);
+      border: 1px solid var(--green-200);
+      border-radius: 50px;
+      padding: .35rem 1rem;
+      font-size: .8rem;
+      font-weight: 700;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+      margin-bottom: 1.5rem;
+    }
+    .hero-badge svg { width: 14px; height: 14px; }
+    .hero h1 {
+      font-family: 'DM Serif Display', serif;
+      font-size: clamp(2.4rem, 5vw, 3.6rem);
+      line-height: 1.15;
+      color: var(--gray-900);
+      margin-bottom: 1.2rem;
+    }
+    .hero h1 em {
+      font-style: italic;
+      color: var(--green-600);
+    }
+    .hero-sub {
+      font-size: 1.15rem;
+      color: var(--gray-600);
+      max-width: 640px;
+      margin-bottom: 2.5rem;
+      font-weight: 500;
+    }
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+      align-items: center;
+    }
+    .meta-chip {
+      display: flex;
+      align-items: center;
+      gap: .45rem;
+      font-size: .875rem;
+      font-weight: 600;
+      color: var(--gray-600);
+    }
+    .meta-chip .icon {
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: .9rem;
+    }
+    .icon-green  { background: var(--green-100); }
+    .icon-orange { background: var(--orange-lt); }
+    .icon-blue   { background: var(--blue-lt);   }
+    .icon-pink   { background: var(--pink-lt);   }
+
+    /* ─── PROGRESS BAR ─────────────────────────────────────────── */
+    .progress-section {
+      background: var(--white);
+      border-bottom: 1px solid var(--gray-200);
+      padding: 2rem;
+    }
+    .progress-inner { max-width: 1140px; margin: 0 auto; }
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: .75rem;
+    }
+    .progress-label { font-weight: 700; font-size: 1rem; color: var(--gray-800); }
+    .progress-count { font-size: .875rem; color: var(--gray-500); font-weight: 600; }
+    .progress-track {
+      height: 12px;
+      background: var(--gray-100);
+      border-radius: 50px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--green-600), var(--green-400));
+      border-radius: 50px;
+      width: 0;
+      animation: fillBar 1.6s cubic-bezier(.4,0,.2,1) .3s forwards;
+    }
+    @keyframes fillBar { to { width: 75%; } }
+    .progress-milestones {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .75rem;
+      margin-top: 1rem;
+    }
+    .milestone {
+      display: flex;
+      align-items: center;
+      gap: .4rem;
+      font-size: .8rem;
+      font-weight: 700;
+      color: var(--gray-500);
+    }
+    .milestone.done { color: var(--green-600); }
+    .milestone .check {
+      width: 18px; height: 18px;
+      border-radius: 50%;
+      background: var(--gray-200);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: .6rem;
+    }
+    .milestone.done .check { background: var(--green-600); color: white; }
+
+    /* ─── LAYOUT ────────────────────────────────────────────────── */
+    .page {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 4rem 2rem;
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 3rem;
+      align-items: start;
+    }
+
+    /* ─── SIDEBAR TOC ───────────────────────────────────────────── */
+    .sidebar { position: sticky; top: 84px; }
+    .toc-card {
+      background: var(--white);
+      border: 1px solid var(--gray-200);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      box-shadow: var(--shadow-sm);
+    }
+    .toc-title {
+      font-size: .7rem;
+      font-weight: 800;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--gray-400);
+      margin-bottom: 1rem;
+    }
+    .toc-list { list-style: none; }
+    .toc-list li { margin-bottom: .15rem; }
+    .toc-list a {
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+      padding: .4rem .6rem;
+      border-radius: 8px;
+      font-size: .875rem;
+      font-weight: 600;
+      color: var(--gray-600);
+      transition: background .15s, color .15s;
+    }
+    .toc-list a:hover {
+      background: var(--green-50);
+      color: var(--green-600);
+      text-decoration: none;
+    }
+    .toc-list .toc-num {
+      font-size: .7rem;
+      font-weight: 800;
+      color: var(--gray-300);
+      width: 18px;
+      flex-shrink: 0;
+    }
+    .toc-divider { height: 1px; background: var(--gray-100); margin: .75rem 0; }
+
+    /* ─── MAIN CONTENT ──────────────────────────────────────────── */
+    .main > section { margin-bottom: 4rem; }
+    .section-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: .4rem;
+      font-size: .75rem;
+      font-weight: 800;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      margin-bottom: .6rem;
+    }
+    .eyebrow-green  { color: var(--green-600); }
+    .eyebrow-orange { color: var(--orange); }
+    .eyebrow-blue   { color: var(--blue); }
+    .eyebrow-purple { color: var(--purple); }
+    .eyebrow-pink   { color: var(--pink); }
+    .section-title {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.9rem;
+      color: var(--gray-900);
+      line-height: 1.2;
+      margin-bottom: .75rem;
+    }
+    .section-lead {
+      font-size: 1.05rem;
+      color: var(--gray-600);
+      max-width: 680px;
+      margin-bottom: 2rem;
+      font-weight: 500;
+    }
+
+    /* ─── CARDS ─────────────────────────────────────────────────── */
+    .card-grid { display: grid; gap: 1.25rem; }
+    .card-grid-2 { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+    .card-grid-3 { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+
+    .card {
+      background: var(--white);
+      border: 1px solid var(--gray-200);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      box-shadow: var(--shadow-sm);
+      transition: box-shadow .2s, transform .2s;
+    }
+    .card:hover {
+      box-shadow: var(--shadow-lg);
+      transform: translateY(-2px);
+    }
+    .card-icon {
+      width: 44px; height: 44px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+      margin-bottom: 1rem;
+    }
+    .card-icon-green  { background: var(--green-100); }
+    .card-icon-orange { background: var(--orange-lt); }
+    .card-icon-blue   { background: var(--blue-lt);   }
+    .card-icon-purple { background: var(--purple-lt); }
+    .card-icon-pink   { background: var(--pink-lt);   }
+    .card h3 {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--gray-900);
+      margin-bottom: .4rem;
+    }
+    .card p {
+      font-size: .9rem;
+      color: var(--gray-600);
+      line-height: 1.6;
+    }
+    .card-tag {
+      display: inline-block;
+      font-size: .7rem;
+      font-weight: 800;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      padding: .2rem .55rem;
+      border-radius: 50px;
+      margin-top: .8rem;
+    }
+    .tag-green  { background: var(--green-100);  color: var(--green-700); }
+    .tag-orange { background: var(--orange-lt);  color: #b45309; }
+    .tag-blue   { background: var(--blue-lt);    color: var(--blue); }
+    .tag-purple { background: var(--purple-lt);  color: var(--purple); }
+    .tag-pink   { background: var(--pink-lt);    color: var(--pink); }
+
+    /* ─── PROBLEM TABLE ────────────────────────────────────────── */
+    .problem-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: .9rem;
+    }
+    .problem-table thead tr {
+      background: var(--gray-800);
+      color: var(--white);
+    }
+    .problem-table th {
+      padding: .75rem 1rem;
+      text-align: left;
+      font-weight: 700;
+      font-size: .8rem;
+      letter-spacing: .05em;
+      text-transform: uppercase;
+    }
+    .problem-table th:first-child { border-radius: 12px 0 0 0; }
+    .problem-table th:last-child  { border-radius: 0 12px 0 0; }
+    .problem-table tbody tr {
+      border-bottom: 1px solid var(--gray-100);
+      transition: background .15s;
+    }
+    .problem-table tbody tr:hover { background: var(--gray-50); }
+    .problem-table td {
+      padding: .85rem 1rem;
+      color: var(--gray-700);
+      vertical-align: top;
+    }
+    .problem-name {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .85rem;
+      font-weight: 600;
+      color: var(--green-700);
+      background: var(--green-50);
+      padding: .2rem .55rem;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    /* ─── PROMPT CARDS ──────────────────────────────────────────── */
+    .prompt-card {
+      background: var(--gray-900);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      margin-bottom: 1.5rem;
+      box-shadow: var(--shadow-lg);
+    }
+    .prompt-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: .75rem 1.25rem;
+      background: var(--gray-800);
+      border-bottom: 1px solid rgba(255,255,255,.08);
+    }
+    .prompt-title {
+      font-size: .8rem;
+      font-weight: 700;
+      color: var(--gray-400);
+      letter-spacing: .04em;
+      text-transform: uppercase;
+    }
+    .prompt-badge {
+      font-size: .7rem;
+      font-weight: 800;
+      padding: .2rem .6rem;
+      border-radius: 50px;
+      background: rgba(2,169,92,.2);
+      color: var(--green-400);
+    }
+    .prompt-body {
+      padding: 1.25rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .875rem;
+      line-height: 1.8;
+      color: #e2e8f0;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .prompt-body .kw { color: var(--green-400); font-weight: 600; }
+    .prompt-body .str { color: #fbbf24; }
+    .prompt-body .cm { color: #64748b; }
+    .prompt-context {
+      padding: .9rem 1.25rem;
+      background: rgba(255,255,255,.03);
+      border-top: 1px solid rgba(255,255,255,.06);
+      font-size: .82rem;
+      color: var(--gray-500);
+      font-style: italic;
+    }
+    .copy-btn {
+      background: rgba(255,255,255,.08);
+      border: 1px solid rgba(255,255,255,.12);
+      color: var(--gray-400);
+      border-radius: 8px;
+      padding: .3rem .75rem;
+      font-size: .75rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: 'Nunito', sans-serif;
+      transition: background .15s;
+    }
+    .copy-btn:hover { background: rgba(255,255,255,.15); color: white; }
+
+    /* ─── CALLOUTS ──────────────────────────────────────────────── */
+    .callout {
+      display: flex;
+      gap: 1rem;
+      border-radius: var(--radius);
+      padding: 1.1rem 1.25rem;
+      margin: 1.5rem 0;
+    }
+    .callout-icon { font-size: 1.2rem; flex-shrink: 0; margin-top: .1rem; }
+    .callout-body h4 { font-size: .9rem; font-weight: 800; margin-bottom: .25rem; }
+    .callout-body p { font-size: .875rem; line-height: 1.6; }
+    .callout-green  { background: var(--green-50);  border: 1px solid var(--green-200);  }
+    .callout-green  .callout-body h4 { color: var(--green-700); }
+    .callout-orange { background: var(--orange-lt); border: 1px solid #fed7aa; }
+    .callout-orange .callout-body h4 { color: #c2410c; }
+    .callout-blue   { background: var(--blue-lt);   border: 1px solid #bfdbfe; }
+    .callout-blue   .callout-body h4 { color: var(--blue); }
+    .callout-purple { background: var(--purple-lt); border: 1px solid #ddd6fe; }
+    .callout-purple .callout-body h4 { color: var(--purple); }
+    .callout-pink   { background: var(--pink-lt);   border: 1px solid #fbcfe8; }
+    .callout-pink   .callout-body h4 { color: var(--pink); }
+
+    /* ─── STEPS ─────────────────────────────────────────────────── */
+    .steps { counter-reset: step; }
+    .step {
+      display: flex;
+      gap: 1.25rem;
+      margin-bottom: 1.75rem;
+      position: relative;
+    }
+    .step:not(:last-child)::before {
+      content: '';
+      position: absolute;
+      left: 20px;
+      top: 44px;
+      bottom: -1.75rem;
+      width: 2px;
+      background: linear-gradient(to bottom, var(--green-200), transparent);
+    }
+    .step-num {
+      counter-increment: step;
+      width: 40px; height: 40px;
+      border-radius: 50%;
+      background: var(--green-600);
+      color: white;
+      font-weight: 800;
+      font-size: .9rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .step-content h4 {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--gray-900);
+      margin-bottom: .35rem;
+      padding-top: .55rem;
+    }
+    .step-content p { font-size: .9rem; color: var(--gray-600); }
+
+    /* ─── PROBLEM PILLARS (3-up) ────────────────────────────────── */
+    .pillar-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.25rem;
+    }
+    @media (max-width: 760px) { .pillar-grid { grid-template-columns: 1fr; } }
+    .pillar {
+      background: var(--white);
+      border: 1px solid var(--gray-200);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .pillar::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 4px;
+    }
+    .pillar.accent-green::before  { background: var(--green-600); }
+    .pillar.accent-orange::before { background: var(--orange); }
+    .pillar.accent-pink::before   { background: var(--pink); }
+    .pillar-num {
+      font-family: 'DM Serif Display', serif;
+      font-size: 2.4rem;
+      line-height: 1;
+      color: var(--gray-300);
+      margin-bottom: .5rem;
+    }
+    .pillar h3 {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--gray-900);
+      margin-bottom: .5rem;
+    }
+    .pillar > p {
+      font-size: .9rem;
+      color: var(--gray-600);
+      margin-bottom: 1rem;
+      flex: 1;
+    }
+    .pillar-meta {
+      font-size: .75rem;
+      font-weight: 700;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+      color: var(--gray-500);
+      margin-bottom: .35rem;
+    }
+    .pillar-list { list-style: none; font-size: .85rem; color: var(--gray-700); line-height: 1.7; }
+    .pillar-list li::before {
+      content: '▸ ';
+      color: var(--green-600);
+      font-weight: 800;
+    }
+
+    /* ─── PHILOSOPHY SECTION ────────────────────────────────────── */
+    .philosophy-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 1rem;
+    }
+    .philosophy-card {
+      background: var(--white);
+      border: 1px solid var(--gray-200);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .philosophy-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 4px;
+    }
+    .philosophy-card.accent-green::before  { background: var(--green-600); }
+    .philosophy-card.accent-orange::before { background: var(--orange); }
+    .philosophy-card.accent-blue::before   { background: var(--blue); }
+    .philosophy-card.accent-purple::before { background: var(--purple); }
+    .philosophy-card.accent-pink::before   { background: var(--pink); }
+    .philosophy-quote {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.1rem;
+      font-style: italic;
+      color: var(--gray-800);
+      line-height: 1.5;
+      margin-bottom: .8rem;
+    }
+    .philosophy-explain { font-size: .85rem; color: var(--gray-500); }
+
+    /* ─── QUICK REF ─────────────────────────────────────────────── */
+    .quick-ref {
+      background: var(--gray-900);
+      color: var(--white);
+      border-radius: var(--radius-xl);
+      padding: 2.5rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .quick-ref::before {
+      content: '';
+      position: absolute;
+      top: -80px; right: -80px;
+      width: 300px; height: 300px;
+      background: radial-gradient(circle, rgba(2,169,92,.25) 0%, transparent 70%);
+    }
+    .quick-ref h2 {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.8rem;
+      margin-bottom: .5rem;
+    }
+    .quick-ref-sub { color: var(--gray-400); font-size: .95rem; margin-bottom: 2rem; }
+    .qr-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+    .qr-col h4 {
+      font-size: .75rem;
+      font-weight: 800;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--green-400);
+      margin-bottom: .75rem;
+    }
+    .qr-item {
+      display: flex;
+      align-items: flex-start;
+      gap: .6rem;
+      margin-bottom: .6rem;
+    }
+    .qr-item .bullet {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--green-400);
+      margin-top: .55rem;
+      flex-shrink: 0;
+    }
+    .qr-item span { font-size: .875rem; color: var(--gray-300); line-height: 1.5; }
+    .qr-item code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .8rem;
+      background: rgba(255,255,255,.08);
+      border: 1px solid rgba(255,255,255,.1);
+      border-radius: 5px;
+      padding: 1px 6px;
+      color: var(--green-400);
+    }
+
+    /* ─── SOLUTION GRID ─────────────────────────────────────────── */
+    .solution-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1rem; }
+    .solution-card {
+      background: var(--white);
+      border: 2px solid var(--gray-200);
+      border-radius: var(--radius);
+      padding: 1.1rem;
+      display: flex;
+      flex-direction: column;
+      gap: .4rem;
+      transition: border-color .15s, box-shadow .15s;
+    }
+    .solution-card:hover { border-color: var(--green-400); box-shadow: var(--shadow-md); }
+    .solution-card .sol-name { font-weight: 800; font-size: .95rem; color: var(--gray-900); }
+    .solution-card .sol-desc { font-size: .82rem; color: var(--gray-500); }
+    .solution-card .sol-bucket {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .72rem;
+      color: var(--green-600);
+      background: var(--green-50);
+      padding: .2rem .5rem;
+      border-radius: 5px;
+      display: inline-block;
+      width: fit-content;
+    }
+
+    /* ─── DIVIDER ───────────────────────────────────────────────── */
+    .section-divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gray-200), transparent);
+      margin: 3.5rem 0;
+    }
+
+    /* ─── FOOTER ────────────────────────────────────────────────── */
+    .footer {
+      background: var(--gray-900);
+      color: var(--gray-400);
+      padding: 3rem 2rem;
+      text-align: center;
+    }
+    .footer-brand {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.4rem;
+      color: var(--white);
+      margin-bottom: .5rem;
+    }
+    .footer p { font-size: .875rem; max-width: 580px; margin: 0 auto .5rem; }
+    .footer-accent { color: var(--green-400); font-weight: 700; }
+
+    /* ─── TRANSCRIPT QUOTE BLOCK ────────────────────────────────── */
+    .quote-block {
+      background: var(--white);
+      border-left: 4px solid var(--green-600);
+      border-radius: 0 var(--radius) var(--radius) 0;
+      padding: 1.25rem 1.5rem;
+      margin: 1.25rem 0;
+      box-shadow: var(--shadow-sm);
+    }
+    .quote-block p {
+      font-family: 'DM Serif Display', serif;
+      font-style: italic;
+      font-size: 1.05rem;
+      color: var(--gray-800);
+      line-height: 1.5;
+    }
+    .quote-attr {
+      font-family: 'Nunito', sans-serif;
+      font-style: normal;
+      font-size: .8rem;
+      font-weight: 700;
+      color: var(--gray-500);
+      letter-spacing: .04em;
+      text-transform: uppercase;
+      margin-top: .5rem;
+      display: block;
+    }
+
+    /* ─── ANIMATIONS ────────────────────────────────────────────── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .hero-inner > * { animation: fadeUp .5s ease both; }
+    .hero-inner > *:nth-child(1) { animation-delay: .05s; }
+    .hero-inner > *:nth-child(2) { animation-delay: .15s; }
+    .hero-inner > *:nth-child(3) { animation-delay: .25s; }
+    .hero-inner > *:nth-child(4) { animation-delay: .35s; }
+
+    /* ─── RESPONSIVE ────────────────────────────────────────────── */
+    @media (max-width: 860px) {
+      .page { grid-template-columns: 1fr; }
+      .sidebar { position: static; }
+      .qr-grid { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+    }
+    @media print {
+      .nav, .sidebar { display: none; }
+      .page { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════════════ NAV -->
+<nav class="nav">
+  <div class="nav-inner">
+    <div class="nav-brand">
+      <span class="dot"></span>
+      Multi-Problem Brainstorming Playbook
+    </div>
+    <ul class="nav-links">
+      <li><a href="#workflow">Workflow</a></li>
+      <li><a href="#problems">Problems</a></li>
+      <li><a href="#socratic">Socratic Loop</a></li>
+      <li><a href="#solutions">Solutions</a></li>
+      <li><a href="#prompts">Prompts</a></li>
+      <li><a href="#quickref" class="nav-cta">Quick Ref</a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- ══════════════════════════════════════════════════════════ HERO -->
+<section class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">
+      <svg viewBox="0 0 16 16" fill="currentColor"><circle cx="8" cy="8" r="3"/></svg>
+      AI as Thought Partner — IT Ops Edition
+    </div>
+    <h1>One Ticket, Three Problems<br/><em>Brainstorm Them in Parallel</em></h1>
+    <p class="hero-sub">
+      A walkthrough of breaking a multi-part IT problem into separate Claude Code sessions,
+      driving each one through Socratic call-and-response, and ending with detailed
+      build-ready plans — all from a single generic starter prompt.
+    </p>
+    <div class="hero-meta">
+      <div class="meta-chip">
+        <div class="icon icon-green">🪟</div>
+        Parallel Sessions
+      </div>
+      <div class="meta-chip">
+        <div class="icon icon-orange">🎯</div>
+        Socratic Refinement
+      </div>
+      <div class="meta-chip">
+        <div class="icon icon-pink">📐</div>
+        Plan-First Output
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════ PROGRESS -->
+<div class="progress-section">
+  <div class="progress-inner">
+    <div class="progress-header">
+      <span class="progress-label">Session Output</span>
+      <span class="progress-count">3 problems · 9 solution shapes · 4 build-ready plans</span>
+    </div>
+    <div class="progress-track"><div class="progress-fill"></div></div>
+    <div class="progress-milestones">
+      <div class="milestone done"><div class="check">✓</div> Split the Mega-Ticket</div>
+      <div class="milestone done"><div class="check">✓</div> Spin Up Parallel Sessions</div>
+      <div class="milestone done"><div class="check">✓</div> Run the Socratic Loop</div>
+      <div class="milestone done"><div class="check">✓</div> Compare Solution Shapes</div>
+      <div class="milestone"><div class="check"></div> Pick One &amp; Build It</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════ MAIN -->
+<div class="page">
+
+  <!-- ─── SIDEBAR TOC ─────────────────────────────────────────── -->
+  <aside class="sidebar">
+    <div class="toc-card">
+      <div class="toc-title">Contents</div>
+      <ul class="toc-list">
+        <li><a href="#problem"><span class="toc-num">01</span>The Mega-Ticket Problem</a></li>
+        <li><a href="#workflow"><span class="toc-num">02</span>Parallel Session Workflow</a></li>
+        <li><a href="#problems"><span class="toc-num">03</span>The Three Sub-Problems</a></li>
+        <li><a href="#socratic"><span class="toc-num">04</span>Socratic Refinement Loop</a></li>
+        <li><a href="#solutions"><span class="toc-num">05</span>Solution Shapes</a></li>
+        <li><a href="#prompts"><span class="toc-num">06</span>Prompt Library</a></li>
+        <li><a href="#from-sessions"><span class="toc-num">07</span>From the Sessions</a></li>
+        <li><a href="#tradeoffs"><span class="toc-num">08</span>Maintenance Trade-offs</a></li>
+        <li><a href="#philosophy"><span class="toc-num">09</span>Core Philosophy</a></li>
+        <div class="toc-divider"></div>
+        <li><a href="#quickref"><span class="toc-num">⚡</span>Quick Reference</a></li>
+      </ul>
+    </div>
+  </aside>
+
+  <!-- ─── MAIN CONTENT ─────────────────────────────────────────── -->
+  <main class="main">
+
+    <!-- ══════════════════════════════════════════════════ SECTION 1 -->
+    <section id="problem">
+      <div class="section-eyebrow eyebrow-green">🧩 Section 01</div>
+      <h2 class="section-title">The Mega-Ticket Problem</h2>
+      <p class="section-lead">
+        A single ticket landed that looked like one issue but was actually three —
+        access requests, missing institutional knowledge, and a 2FA delivery failure all
+        bundled together. The instinct to brainstorm them as one is what makes mega-tickets
+        stay open for weeks.
+      </p>
+
+      <div class="quote-block">
+        <p>"I think this is one problem, or three parts of the same problem… these are
+        all around licensing and access. So I'm going to take this and try to brainstorm
+        in the same bucket."</p>
+        <span class="quote-attr">— First instinct, then corrected</span>
+      </div>
+
+      <p style="font-size:.95rem; color:var(--gray-700); margin: 1rem 0 1.5rem;">
+        The correction was important: while two of the parts <em>did</em> share a bucket
+        (licensing &amp; access), the knowledge-gap problem and the 2FA-delivery problem
+        deserved their own session each. Trying to brainstorm three problems in one chat
+        produces shallow solutions for all three.
+      </p>
+
+      <div class="card-grid card-grid-2">
+        <div class="card">
+          <div class="card-icon card-icon-green">🪟</div>
+          <h3>Why Split into Sessions</h3>
+          <p>Each session keeps a focused context. Cross-pollination across problems pollutes the AI's reasoning — it starts proposing generic "platform" solutions instead of targeted ones.</p>
+          <span class="card-tag tag-green">Context Hygiene</span>
+        </div>
+        <div class="card">
+          <div class="card-icon card-icon-orange">🏷️</div>
+          <h3>Rename Tabs Immediately</h3>
+          <p>The moment you open more than two sessions, label them — <code>access-requests</code>, <code>knowledge-areas</code>, <code>2fa</code>. Without labels you'll round-robin into the wrong tab and feed it the wrong context.</p>
+          <span class="card-tag tag-orange">Anti-Lost-In-Sauce</span>
+        </div>
+        <div class="card">
+          <div class="card-icon card-icon-blue">📁</div>
+          <h3>One Repo Per Problem</h3>
+          <p>Each problem gets its own repo (<code>access-requests/</code>, <code>knowledge-areas/</code>, <code>2fa-delivery/</code>). Separate file trees, separate git history, separate <code>CLAUDE.md</code>. The combined-folder approach you'll see screenshotted here was a teaching simplification — in real work, split them.</p>
+          <span class="card-tag tag-blue">Separate Repos</span>
+        </div>
+        <div class="card">
+          <div class="card-icon card-icon-purple">🔁</div>
+          <h3>Same Starter Prompt</h3>
+          <p>The same generic seed prompt in each session creates a consistent baseline. Once each session diverges with its own clarifying questions, you let the prompt do the customization for you.</p>
+          <span class="card-tag tag-purple">Consistent Baseline</span>
+        </div>
+      </div>
+
+      <div class="callout callout-green">
+        <div class="callout-icon">💡</div>
+        <div class="callout-body">
+          <h4>The Setup Move</h4>
+          <p>Open four sessions even when you think you only need three — one as overflow / scratch. The cost of an extra empty tab is zero; the cost of needing a fourth track and not having one is breaking your flow.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="section-divider"></div>
+
+    <!-- ══════════════════════════════════════════════════ SECTION 2 -->
+    <section id="workflow">
+      <div class="section-eyebrow eyebrow-green">⚙️ Section 02</div>
+      <h2 class="section-title">The Parallel Session Workflow</h2>
+      <p class="section-lead">
+        The exact ritual used in the session — replicable for any multi-part ticket
+        you're handed.
+      </p>
+
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <div class="step-content">
+            <h4>Read the ticket and identify distinct buckets</h4>
+            <p>One pass — circle each independent failure mode. Buckets that <em>actually</em> share root cause stay together; buckets that just live in the same paragraph get split.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <div class="step-content">
+            <h4>One repo per problem — not one shared folder</h4>
+            <p>Spin up a separate repo for each bucket (<code>access-requests/</code>, <code>knowledge-areas/</code>, <code>2fa-delivery/</code>). Separate git history, separate <code>CLAUDE.md</code>, no cross-contamination. The walkthrough version shown here uses one folder for screen-recording clarity — production work splits them.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <div class="step-content">
+            <h4>Open four Claude Code sessions, rename tabs, point each at its repo</h4>
+            <p>One session per problem + one spare. Each session's working directory is <em>its</em> repo. Rename the tab to match (<code>access-requests</code>, <code>knowledge-areas</code>, <code>2fa</code>) so you don't paste into the wrong context.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">4</div>
+          <div class="step-content">
+            <h4>Paste the same starter prompt into each</h4>
+            <p>The Generic Brainstormer (Prompt #1 below). Don't customize at this stage — let the AI's clarifying questions do the customization for you.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">5</div>
+          <div class="step-content">
+            <h4>Round-robin through clarifying questions</h4>
+            <p>Each session will ask 1-3 narrowing questions before proposing solutions. Answer them quickly, then bounce to the next tab. Treat it like guided call-and-response.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">6</div>
+          <div class="step-content">
+            <h4>Ask for solution shapes, then plans</h4>
+            <p>Three solution shapes per problem — pick one (or a recommended sequence), then ask for a detailed build plan exported as an HTML file in the GoFundMe theme.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">7</div>
+          <div class="step-content">
+            <h4>Stop when value drops</h4>
+            <p>The honest move: when you can't add more context without doing real research, stop the session. The plans you have are seeds, not final designs.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout callout-blue">
+        <div class="callout-icon">🎯</div>
+        <div class="callout-body">
+          <h4>You Don't Have to Use Superpowers</h4>
+          <p>The session used the <code>superpowers</code> Claude plugin for brainstorming — Codex has its own planning plugins too, and any "feed-the-machine" planning repo works. The <em>technique</em> (parallel sessions, generic seed, Socratic loop) is portable across harnesses.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="section-divider"></div>
+
+    <!-- ══════════════════════════════════════════════════ SECTION 3 -->
+    <section id="problems">
+      <div class="section-eyebrow eyebrow-pink">🧱 Section 03</div>
+      <h2 class="section-title">The Three Sub-Problems</h2>
+      <p class="section-lead">
+        Each pillar got its own session. Here's the framing each one settled into after
+        the first two clarifying turns.
+      </p>
+
+      <div class="pillar-grid">
+        <div class="pillar accent-green">
+          <div class="pillar-num">01</div>
+          <h3>Access Requests</h3>
+          <p>Ticket lands in central IT help-desk queue with the actual SaaS admin as an app owner on another team — and there aren't enough licenses to grant the request.</p>
+          <div class="pillar-meta">Bottleneck</div>
+          <ul class="pillar-list">
+            <li>Lumos covers integrated apps</li>
+            <li>Long-tail SaaS still hits queue manually</li>
+            <li>Owner mapping is stale</li>
+            <li>License counts aren't visible</li>
+          </ul>
+        </div>
+        <div class="pillar accent-orange">
+          <div class="pillar-num">02</div>
+          <h3>Institutional Knowledge</h3>
+          <p>A ticket needs context that lives somewhere — Slack thread, shared drive, oral tradition — but you're not in the right tribe to find it.</p>
+          <div class="pillar-meta">Failure modes (in order)</div>
+          <ul class="pillar-list">
+            <li>Discovery — answer exists, finding is slow</li>
+            <li>Capture — answers given verbally, never written</li>
+            <li>Tribe access — wrong Slack / shared drive</li>
+          </ul>
+        </div>
+        <div class="pillar accent-pink">
+          <div class="pillar-num">03</div>
+          <h3>2FA Delivery Failure</h3>
+          <p>"It works for everyone except this user." Probable failure: the prompt or enrollment link never reaches the device — or the deep link doesn't hand off to the right app.</p>
+          <div class="pillar-meta">Stack</div>
+          <ul class="pillar-list">
+            <li>IDP: Okta</li>
+            <li>MDM: Kandji</li>
+            <li>Email-based handoff is fragile</li>
+            <li>No deterministic verification step</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="callout callout-purple" style="margin-top:1.75rem">
+        <div class="callout-icon">🧠</div>
+        <div class="callout-body">
+          <h4>Honest Assumption Note</h4>
+          <p>Without the original ticket author present, several details (the exact 2FA failure mode, which Slack tribes have the missing knowledge) were assumed to keep the session moving. The plans are <em>draft seeds</em> — when you brainstorm a real ticket, get the author into the loop before committing to a plan.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="section-divider"></div>
+
+    <!-- ══════════════════════════════════════════════════ SECTION 4 -->
+    <section id="socratic">
+      <div class="section-eyebrow eyebrow-orange">💬 Section 04</div>
+      <h2 class="section-title">The Socratic Refinement Loop</h2>
+      <p class="section-lead">
+        Every session followed the same rhythm: AI asks a narrowing question, you pick a
+        letter, AI re-frames and asks the next question. After 2-3 turns you have a
+        concrete-enough problem statement to design against.
+      </p>
+
+      <div class="problem-table-wrap">
+        <table class="problem-table">
+          <thead>
+            <tr>
+              <th>Turn</th>
+              <th>What the AI asks</th>
+              <th>What it's actually narrowing</th>
+              <th>Your job</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="problem-name">Turn 1</span></td>
+              <td>"What does 'doesn't work' actually look like when it fails?"</td>
+              <td>Surface area of the failure (delivery? auth? mapping?)</td>
+              <td>Pick the most likely letter; flag if you're guessing</td>
+            </tr>
+            <tr>
+              <td><span class="problem-name">Turn 2</span></td>
+              <td>"Where does the existing tool fall short for you today?"</td>
+              <td>The gap you actually want filled</td>
+              <td>Combine letters if real ("A primary, B secondary")</td>
+            </tr>
+            <tr>
+              <td><span class="problem-name">Turn 3</span></td>
+              <td>"One last bit of context — IDP / MDM / wiki of record?"</td>
+              <td>Stack-specific constraints that change the solution shape</td>
+              <td>Be specific — Okta, Kandji, Confluence, Freshservice</td>
+            </tr>
+            <tr>
+              <td><span class="problem-name">Turn 4</span></td>
+              <td>Proposes 3 distinct solution shapes with trade-offs</td>
+              <td>The fan-out moment — three real options, not variations</td>
+              <td>Pick one (or a recommended sequence), ask for plans</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout callout-orange" style="margin-top:1.75rem">
+        <div class="callout-icon">⚡</div>
+        <div class="callout-body">
+          <h4>Don't Trust Time Estimates Blindly</h4>
+          <p>When the AI says "two to four weeks to build something," it's pricing in human-pace work. With Claude Code or Codex doing the implementation, the same plan often ships in days. Push back: <em>"Re-estimate assuming AI-paced execution."</em></p>
+        </div>
+      </div>
+
+      <div class="quote-block">
+        <p>"Don't shy away from these estimates. Anything Claude Code tells you is two to four weeks is probably going to be a lot quicker than that — because you're using Claude Code or Codex."</p>
+        <span class="quote-attr">— Live commentary from the session</span>
+      </div>
+    </section>
+
+    <div class="section-divider"></div>
+
+    <!-- ══════════════════════════════════════════════════ SECTION 5 -->
+    <section id="solutions">
+      <div class="section-eyebrow eyebrow-blue">🏗️ Section 05</div>
+      <h2 class="section-title">Solution Shapes Discovered</h2>
+      <p class="section-lead">
+        Three solution shapes per problem — nine total. The point of the parallel
+        approach is comparing shapes <em>across</em> problems to find shared
+        infrastructure (like the federated audit layer).
+      </p>
+
+      <h3 style="font-size:1rem; font-weight:800; color: var(--gray-900); margin: 1.5rem 0 .75rem;">Access Requests</h3>
+      <div class="solution-grid">
+        <div class="solution-card">
+          <span class="sol-bucket">Shape A</span>
+          <span class="sol-name">Glue Layer</span>
+          <span class="sol-desc">Thin automation around Lumos + Okta. Slack form intake, webhook to a small service that does license counting, owner lookup, queue routing.</span>
+        </div>
+        <div class="solution-card">
+          <span class="sol-bucket">Shape B</span>
+          <span class="sol-name">IGA-Lite</span>
+          <span class="sol-desc">Internal service becomes the system of record for everything Lumos doesn't cover — long-tail apps, owner mappings, license inventories.</span>
+        </div>
+        <div class="solution-card">
+          <span class="sol-bucket">Shape C</span>
+          <span class="sol-name">Attack the Long Tail</span>
+          <span class="sol-desc">Reduce the long tail rather than wrap it. Feed Okta sign-in logs + browser extension audit data to detect unused seats and reclaim before requesting more.</span>
+        </div>
+      </div>
+
+      <div class="callout callout-blue" style="margin-top:1.25rem">
+        <div class="callout-icon">💎</div>
+        <div class="callout-body">
+          <h4>The Cleverest Tactic in the Whole Session</h4>
+          <p><strong>License hint via Okta — no vendor API required.</strong> When an access ticket lands, query Okta for users assigned to that app's SSO tile who haven't logged in in 90+ days, and prepend the list to the ticket: <em>"Before granting, consider reclaiming from these inactive users."</em> Works for <strong>any app behind Okta SSO</strong>, even ones with zero API or admin connector. Costs an afternoon to build; reclaims seats indefinitely. This single trick eats most of the long-tail problem.</p>
+        </div>
+      </div>
+
+      <h3 style="font-size:1rem; font-weight:800; color: var(--gray-900); margin: 1.75rem 0 .75rem;">Institutional Knowledge</h3>
+      <div class="solution-grid">
+        <div class="solution-card">
+          <span class="sol-bucket">Shape A</span>
+          <span class="sol-name">Federated AI Search</span>
+          <span class="sol-desc">A unified RAG layer that indexes across Confluence, Slack, Drive, Freshservice, Notion. "Glean-ish, but yours." Big build, big payoff.</span>
+        </div>
+        <div class="solution-card">
+          <span class="sol-bucket">Shape B</span>
+          <span class="sol-name">Capture Loop First</span>
+          <span class="sol-desc">A lightweight publish flow — when an oral answer happens, prompt to push it to Confluence with a draft + review step. Fixes the source before the search.</span>
+        </div>
+        <div class="solution-card">
+          <span class="sol-bucket">Shape C</span>
+          <span class="sol-name">Capture → Search Combo</span>
+          <span class="sol-desc">Recommended sequencing: Capture loop ships first (small, weeks), then federated search reads from the now-cleaner sources. Don't build search on bad data.</span>
+        </div>
+      </div>
+
+      <h3 style="font-size:1rem; font-weight:800; color: var(--gray-900); margin: 1.75rem 0 .75rem;">2FA Delivery</h3>
+      <div class="solution-grid">
+        <div class="solution-card">
+          <span class="sol-bucket">Shape A</span>
+          <span class="sol-name">Pre-Stage via Kandji</span>
+          <span class="sol-desc">Push the auth app and config profile via MDM before the user ever sees a prompt. Prevents the "no email received" failure entirely.</span>
+        </div>
+        <div class="solution-card">
+          <span class="sol-bucket">Shape B</span>
+          <span class="sol-name">Reroute Off Email</span>
+          <span class="sol-desc">Move enrollment off email-based deep links. Use Slack workflow or a self-service portal triggered from the help-desk ticket itself.</span>
+        </div>
+        <div class="solution-card">
+          <span class="sol-bucket">Shape C</span>
+          <span class="sol-name">Observability + Verify</span>
+          <span class="sol-desc">A deterministic post-enrollment check — the system verifies the factor is registered before closing the ticket. Recommended <em>first</em> step: ship this so you can measure what's actually broken.</span>
+        </div>
+      </div>
+
+      <div class="callout callout-green" style="margin-top:1.75rem">
+        <div class="callout-icon">🔗</div>
+        <div class="callout-body">
+          <h4>Cross-Problem Pattern</h4>
+          <p>The "audit API discovery" pattern shows up in <em>both</em> Access Requests (Shape C) and 2FA (Shape C) — auditing every SaaS for what it exposes is shared infrastructure. Worth a separate effort that feeds both projects.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="section-divider"></div>
+
+    <!-- ══════════════════════════════════════════════════ SECTION 6 -->
+    <section id="prompts">
+      <div class="section-eyebrow eyebrow-purple">💬 Section 06</div>
+      <h2 class="section-title">Prompt Library — Copy &amp; Use These</h2>
+      <p class="section-lead">
+        The exact prompts (and their cleaned-up versions) used to drive the parallel
+        sessions. Paste, replace the bracketed tokens, and run.
+      </p>
+
+      <!-- PROMPT 1 -->
+      <div class="prompt-card">
+        <div class="prompt-header">
+          <span class="prompt-title">Prompt #1 — The Generic Brainstormer (verbatim, used in all three sessions)</span>
+          <span class="prompt-badge">Starter Seed</span>
+        </div>
+        <div class="prompt-body"><span class="kw">Give me 3 solutions</span> on how to solve this problem in my organization.
+
+We do have a tool like <span class="str">[Lumos / your incumbent]</span> but it <span class="kw">only fills in some of the gap</span>.
+
+I would like these to <span class="kw">resolve the technical aspects of this</span>: <span class="str">"[paste your full ticket-style problem statement, in scare quotes, as one sentence — e.g. 'resolving access requests for platforms in which I'm not an admin, not having enough licenses to grant access requests, and having to audit user access to a platform to find a deactivated user to reclaim a license from']"</span>
+
+Feel free to <span class="kw">quiz me</span> first if context is missing — don't assume I've framed this correctly.</div>
+        <div class="prompt-context">Two real moves here that the spoken transcript doesn't capture: (1) <strong>Scare-quote the full problem statement</strong> as one dense sentence — it forces precision and gives the AI a single anchor to reference. (2) <strong>Volunteer the incumbent tool's gap</strong> ("we have Lumos but it only fills in some of the gap") — this preempts Claude from proposing what you already own. The "quiz me" line triggers the Socratic loop.</div>
+      </div>
+
+      <!-- PROMPT 2 -->
+      <div class="prompt-card">
+        <div class="prompt-header">
+          <span class="prompt-title">Prompt #2 — Ask for Plans, Not Roadmaps</span>
+          <span class="prompt-badge">Plan Output</span>
+        </div>
+        <div class="prompt-body"><span class="kw">Don't make a staged roadmap with rough timelines</span>.
+
+<span class="kw">Make detailed plans</span> for building out each of these and <span class="kw">save them as HTML files</span> with the GoFundMe theme.</div>
+        <div class="prompt-context">A roadmap reads like a slide deck — useless for handoff. A detailed plan reads like a build doc — usable by you, your team, or another AI. The HTML-with-theme part forces structure that actually communicates.</div>
+      </div>
+
+      <!-- PROMPT 3 -->
+      <div class="prompt-card">
+        <div class="prompt-header">
+          <span class="prompt-title">Prompt #3 — Letter Picking (Socratic Replies)</span>
+          <span class="prompt-badge">Reply Shorthand</span>
+        </div>
+        <div class="prompt-body"><span class="cm">// When AI offers A / B / C / D — reply with the letter and a qualifier</span>
+
+<span class="str">D with B being primary</span>
+<span class="str">A plus B but A is primary</span>
+<span class="str">All of the above, but in this order: A then B then C</span>
+
+<span class="cm">// When you're guessing because you don't have the original ticket author</span>
+
+<span class="str">I'm going to assume it's [letter] — flag this as an assumption in any plan you produce</span></div>
+        <div class="prompt-context">Picking letters keeps the Socratic loop fast. Adding a "primary / secondary" qualifier preserves nuance without writing paragraphs. The assumption-flag pattern lets you keep moving when the ticket author isn't in the room.</div>
+      </div>
+
+      <!-- PROMPT 4 -->
+      <div class="prompt-card">
+        <div class="prompt-header">
+          <span class="prompt-title">Prompt #4 — The Re-estimate Push-back</span>
+          <span class="prompt-badge">Time Reality</span>
+        </div>
+        <div class="prompt-body"><span class="kw">Re-estimate the build time</span> assuming I'm using <span class="str">Claude Code / Codex</span> to implement, not a human team.
+
+Also tell me which steps would meaningfully shorten if a coding agent did them in parallel.</div>
+        <div class="prompt-context">Default time estimates assume human-pace work. With AI-paced execution most "two-to-four-week" plans collapse to days. Always re-estimate before committing.</div>
+      </div>
+
+      <!-- PROMPT 5 -->
+      <div class="prompt-card">
+        <div class="prompt-header">
+          <span class="prompt-title">Prompt #5 — Documentation Mandate</span>
+          <span class="prompt-badge">Tech-Debt Prevention</span>
+        </div>
+        <div class="prompt-body">When you write the plan, include a <span class="kw">"Maintenance &amp; Handoff"</span> section that documents:
+
+▸ What this system depends on
+▸ How it can be extended by another AI agent
+▸ What breaks if a dependency changes
+▸ Where the system reports failures (alerts, logs, dashboards)
+
+Goal: <span class="str">anyone (or their AI) should be able to pick this up cold and continue.</span></div>
+        <div class="prompt-context">The plan is also the handoff doc. If you're going to be the maintainer, force the plan to write the runbook now — not later. The "another AI agent" framing is what makes future-Claude effective.</div>
+      </div>
+
+      <!-- PROMPT 6 -->
+      <div class="prompt-card">
+        <div class="prompt-header">
+          <span class="prompt-title">Prompt #6 — Discovery Pre-Pass (use when ticket author isn't around)</span>
+          <span class="prompt-badge">Context Gap</span>
+        </div>
+        <div class="prompt-body"><span class="kw">Before proposing solutions</span>, list the questions I'd need answered by the ticket author to design responsibly. Group them by:
+
+▸ <span class="kw">Surface area</span> — what does the failure actually look like?
+▸ <span class="kw">Constraints</span> — what tools are in scope, what's off-limits?
+▸ <span class="kw">Adjacent systems</span> — what else changes if we fix this?
+▸ <span class="kw">Stakeholder concerns</span> — who else needs to sign off?
+
+If I have to proceed without the answers, <span class="kw">flag every assumption</span> in your plan.</div>
+        <div class="prompt-context">Use this as the <em>second</em> message in any session where you don't have a real conversation with the ticket author. It produces an interview script you can run later — and a labeled assumption list you won't lose track of.</div>
+      </div>
+    </section>
+
+    <div class="section-divider"></div>
+
+    <!-- ══════════════════════════════════════════════════ SECTION 7 -->
+    <section id="from-sessions">
+      <div class="section-eyebrow eyebrow-pink">🔍 Section 07</div>
+      <h2 class="section-title">From the Sessions (What the Transcript Didn't Capture)</h2>
+      <p class="section-lead">
+        Mining the actual session logs surfaced six patterns the spoken commentary skipped
+        over. These are the ones to internalize — they're where <em>technique</em> lives.
+      </p>
+
+      <h3 style="font-size:1rem; font-weight:800; color: var(--gray-900); margin: 1.75rem 0 .75rem;">7.1 — The Clarifying-Question Bank</h3>
+      <p style="font-size:.95rem; color: var(--gray-700); margin-bottom: 1rem;">
+        Every session, Claude asked a question shaped roughly the same way: <em>multiple choice menu of failure modes + a free-text stack disclosure tacked on the same answer</em>. That bundling collapses three turns into one. Here are five worth saving:
+      </p>
+      <table class="problem-table">
+        <thead>
+          <tr>
+            <th>Session</th>
+            <th>The question (verbatim shape)</th>
+            <th>Why it works</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="problem-name">2FA</span></td>
+            <td>"What does <em>doesn't work</em> actually look like? A) prompt never arrives, B) enrollment partial fail, C) cross-device handoff, D) we don't know, E) something else"</td>
+            <td>Forces a failure <em>class</em>, not a symptom. "D) we don't know" is a legal answer — surfaces missing telemetry.</td>
+          </tr>
+          <tr>
+            <td><span class="problem-name">KB</span></td>
+            <td>"When your knowledge is lacking on a ticket, what's the bottleneck? Discovery vs. Routing vs. Capture — rank them."</td>
+            <td>Ranking forces priority. The <em>second</em>-place answer often points to the next quarter's project.</td>
+          </tr>
+          <tr>
+            <td><span class="problem-name">KB</span></td>
+            <td>"Who is this <em>for</em>? Just me / my team / org-wide. Note: A is build-it-this-weekend, C is a 6-month initiative."</td>
+            <td>Pre-quotes scope-to-cost so you don't accidentally pick the year-long version.</td>
+          </tr>
+          <tr>
+            <td><span class="problem-name">Access</span></td>
+            <td>"Where does Lumos fall short for you today? Coverage gap / license accounting gap / approval-ownership gap."</td>
+            <td>Frames the gap relative to the <em>incumbent tool</em> — sharper than asking about the abstract problem.</td>
+          </tr>
+          <tr>
+            <td><span class="problem-name">Access</span></td>
+            <td>"…and in the same answer: what's your IDP, MDM, ITSM, and wiki of record?"</td>
+            <td>The bundled stack disclosure. Saves a whole turn of back-and-forth.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3 style="font-size:1rem; font-weight:800; color: var(--gray-900); margin: 2rem 0 .75rem;">7.2 — A Redirection Done Right</h3>
+      <div class="quote-block">
+        <p>User: "actually use a slack-hosted workflow"</p>
+        <span class="quote-attr">— Mid-stream redirect, four words</span>
+      </div>
+      <p style="font-size:.95rem; color: var(--gray-700); margin: 1rem 0;">
+        Claude's response wasn't to guess. It paused and asked back: <em>"Slack Workflow Builder (no-code) or Run On Slack (Deno SDK, paid workspace)?"</em> The user picked Run On Slack. <strong>Lesson</strong>: terse redirects are fine — but if the redirect is ambiguous, expect a one-line clarification before Claude pivots. Don't be annoyed by the clarification; it's preventing a wasted plan.
+      </p>
+
+      <h3 style="font-size:1rem; font-weight:800; color: var(--gray-900); margin: 2rem 0 .75rem;">7.3 — Demonstrate, Don't Narrate</h3>
+      <div class="callout callout-purple">
+        <div class="callout-icon">🎬</div>
+        <div class="callout-body">
+          <h4>The Replies Are the Curriculum</h4>
+          <p>Across all three logged sessions, the user's replies were almost entirely letter-picks (<code>A</code>, <code>D — A then B then C</code>), short directives (<code>looks good</code>, <code>no changes</code>, <code>actually use a slack-hosted workflow</code>), and stack disclosures. <strong>Zero "I usually..." commentary.</strong> The workflow itself is the lesson — you don't need to philosophize mid-session for the AI to perform well. Save the meta for the recap; in the session, just play the game.</p>
+        </div>
+      </div>
+
+      <h3 style="font-size:1rem; font-weight:800; color: var(--gray-900); margin: 2rem 0 .75rem;">7.4 — Failure Modes Worth Knowing</h3>
+      <div class="card-grid card-grid-2">
+        <div class="card">
+          <div class="card-icon card-icon-orange">☁️</div>
+          <h3>Cloud-function Default Bias</h3>
+          <p>Asked to host a Slack bot, Claude defaulted to Lambda / Cloudflare / GCP / Azure — the "infra you'd buy" path. The user redirected to Slack-hosted compute (Run On Slack). <strong>Lesson:</strong> if you have on-platform options (Slack workflows, Salesforce flows, Google Apps Script), say so explicitly — Claude leans toward generic cloud.</p>
+          <span class="card-tag tag-orange">Push Back on Defaults</span>
+        </div>
+        <div class="card">
+          <div class="card-icon card-icon-purple">🪢</div>
+          <h3>Skill-Flow Collisions</h3>
+          <p>The brainstorming skill forbids invoking implementation skills mid-flow. The user wanted a styled HTML deliverable, which needed <code>frontend-design</code>. Claude announced the override and proceeded. <strong>Lesson:</strong> skills are guardrails, not a jail — a model that names the deviation and continues is doing the right thing.</p>
+          <span class="card-tag tag-purple">Skills Bend, Don't Break</span>
+        </div>
+        <div class="card">
+          <div class="card-icon card-icon-blue">🌱</div>
+          <h3>Empty-Repo Snag</h3>
+          <p>Brainstorming skills assume a git repo + commit step. Fresh scratch dirs trip this — Claude flags <em>"this directory isn't a git repo, so I haven't committed."</em> <strong>Lesson:</strong> <code>git init</code> your scratch folder before kicking off, or expect a small detour mid-session.</p>
+          <span class="card-tag tag-blue">Pre-flight Fix</span>
+        </div>
+        <div class="card">
+          <div class="card-icon card-icon-green">🙅</div>
+          <h3>"This Isn't My Job" Honesty</h3>
+          <p>Asked to pick an execution mode (subagent vs. inline) for the 2FA plan, Claude refused and said: <em>"Neither fits — this is admin-console clicks done by humans. I can help with the LLM-shaped subtasks: comms drafts, SIEM queries, Library Item shell scripts."</em> <strong>Lesson:</strong> a model that names what it can't do is more useful than one that fakes it. Reward this behavior by giving it the LLM-shaped slice.</p>
+          <span class="card-tag tag-green">Trust the Refusal</span>
+        </div>
+      </div>
+
+      <h3 style="font-size:1rem; font-weight:800; color: var(--gray-900); margin: 2rem 0 .75rem;">7.5 — Structured-Output Pattern (KB Session)</h3>
+      <p style="font-size:.95rem; color: var(--gray-700); margin-bottom: 1rem;">
+        The KB session's <code>/kb-draft &lt;FS-id&gt;</code> slash command instructed Claude to emit JSON, not prose. The shape is reusable for any "AI writes a draft for human review" workflow:
+      </p>
+      <div class="prompt-card">
+        <div class="prompt-header">
+          <span class="prompt-title">Structured-Output Schema — Reusable</span>
+          <span class="prompt-badge">JSON Shape</span>
+        </div>
+        <div class="prompt-body"><span class="kw">{</span>
+  <span class="str">"title"</span>:        <span class="cm">// ≤80 chars, imperative voice</span>
+  <span class="str">"summary"</span>:      <span class="cm">// 1-2 sentences, plain language</span>
+  <span class="str">"body_markdown"</span>: <span class="cm">// problem → root cause → resolution → prevention</span>
+  <span class="str">"tags"</span>:         <span class="cm">// array, lowercase, ≤5</span>
+  <span class="str">"confidence"</span>:   <span class="cm">// "low" | "med" | "high" — self-rated</span>
+<span class="kw">}</span></div>
+        <div class="prompt-context">The <strong>self-rated confidence field</strong> is the gem — explicitly framed as a "drop if noisy" experiment. Instrument the experiment, not just the feature: log how often "high" drafts pass review vs. "low" ones. If self-rating predicts review pass-rate, you've earned a real triage signal. If not, drop the field.</div>
+      </div>
+
+      <h3 style="font-size:1rem; font-weight:800; color: var(--gray-900); margin: 2rem 0 .75rem;">7.6 — Dual-Publish Pattern</h3>
+      <div class="callout callout-green">
+        <div class="callout-icon">📑</div>
+        <div class="callout-body">
+          <h4>Where to Land the Output</h4>
+          <p>The KB session settled on <strong>dual-publish</strong>: Freshservice Solutions article (linked back to the source ticket) + Confluence page (canonical home), with a backlink line connecting the two. Same content, two homes — ITSM for "I had this ticket, did we solve it before?" and wiki for "I'm onboarding, where's the standard?" Don't pick one; publish both with one source of truth and a backlink.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="section-divider"></div>
+
+    <!-- ══════════════════════════════════════════════════ SECTION 8 -->
+    <section id="tradeoffs">
+      <div class="section-eyebrow eyebrow-orange">⚖️ Section 08</div>
+      <h2 class="section-title">Maintenance Trade-offs — The Real Cost</h2>
+      <p class="section-lead">
+        Every shape from Section 5 has a maintenance shadow. The session's biggest
+        sub-thread was the maintenance philosophy — the rule that decides which shape
+        you actually pick.
+      </p>
+
+      <div class="card-grid card-grid-2">
+        <div class="card">
+          <div class="card-icon card-icon-green">✅</div>
+          <h3>Fully Automated = Great</h3>
+          <p>Anything that runs without you in the loop is a permanent win. Minimal context-switching cost, no daily check-ins, no email triage.</p>
+          <span class="card-tag tag-green">Top of preference list</span>
+        </div>
+        <div class="card">
+          <div class="card-icon card-icon-orange">😬</div>
+          <h3>Daily Alerts = Painful</h3>
+          <p>Anything that produces alerts you have to triage every day will eat your focus. Build only if the alert volume is genuinely small (&lt; 5/day) or auto-resolved.</p>
+          <span class="card-tag tag-orange">Avoid unless tiny</span>
+        </div>
+        <div class="card">
+          <div class="card-icon card-icon-blue">🤖</div>
+          <h3>AI-Maintainable = Acceptable</h3>
+          <p>If the system breaks, can a coding agent fix it from a stack trace + your runbook? If yes, treat the maintenance cost as low. This is what makes the "build it yourself" path viable in 2026.</p>
+          <span class="card-tag tag-blue">The new bar</span>
+        </div>
+        <div class="card">
+          <div class="card-icon card-icon-purple">📋</div>
+          <h3>Documented = Distributable</h3>
+          <p>If the runbook is good enough, your teammates' AI agents can pick it up. You stop being the single point of maintenance the day the docs cross the threshold.</p>
+          <span class="card-tag tag-purple">Force-multiplier</span>
+        </div>
+      </div>
+
+      <div class="quote-block">
+        <p>"Don't make tech debt unless you are planning on cleaning it up. The great
+        thing about using AI… is that anyone can go in, ask 'what's going on, fix it' —
+        they don't really need a full understanding of the codebase. That's the cool
+        thing about maintenance with AI. It's not really that much maintenance."</p>
+        <span class="quote-attr">— Maintenance philosophy, in one breath</span>
+      </div>
+    </section>
+
+    <div class="section-divider"></div>
+
+    <!-- ══════════════════════════════════════════════════ SECTION 9 -->
+    <section id="philosophy">
+      <div class="section-eyebrow eyebrow-purple">💭 Section 09</div>
+      <h2 class="section-title">The Core Philosophy</h2>
+      <p class="section-lead">
+        The mental models from the session that generalize to any multi-part problem
+        you'll face — IT or otherwise.
+      </p>
+
+      <div class="philosophy-grid">
+        <div class="philosophy-card accent-green">
+          <div class="philosophy-quote">"Three problems, three sessions. Don't brainstorm in the same bucket."</div>
+          <div class="philosophy-explain">Cross-pollination across distinct problems blurs the AI's reasoning. Separate sessions keep each context clean.</div>
+        </div>
+        <div class="philosophy-card accent-orange">
+          <div class="philosophy-quote">"You don't need a perfect prompt. You need a good seed."</div>
+          <div class="philosophy-explain">A generic starter that invites Socratic questions outperforms an elaborate one-shot prompt — because the AI customizes the conversation for you.</div>
+        </div>
+        <div class="philosophy-card accent-blue">
+          <div class="philosophy-quote">"Everything is possible. You just have to be willing to do the work."</div>
+          <div class="philosophy-explain">Said about long-tail SaaS audits, but applies everywhere. The size of the problem isn't the blocker — willingness to chip at it weekly is.</div>
+        </div>
+        <div class="philosophy-card accent-pink">
+          <div class="philosophy-quote">"Maintenance with AI is just an extra task, not a system."</div>
+          <div class="philosophy-explain">A future-Claude run with a stack trace and a good runbook fixes most failures. That collapses the maintenance budget for self-built tools.</div>
+        </div>
+        <div class="philosophy-card accent-purple">
+          <div class="philosophy-quote">"Stop when you can't add more context — that's a real signal."</div>
+          <div class="philosophy-explain">Brainstorming sessions decay in value once you're guessing instead of remembering. End the session, write down what you have, talk to a human.</div>
+        </div>
+        <div class="philosophy-card accent-green" style="grid-column: span 2">
+          <div class="philosophy-quote">"AI is your thought partner, not your decision maker."</div>
+          <div class="philosophy-explain">The point of all this — parallel sessions, Socratic refinement, plan-first output — is to do better thinking yourself, faster. The AI adds breadth and pace; the judgment about which shape to pick is still yours, and should be made with the ticket author in the room.</div>
+        </div>
+      </div>
+    </section>
+
+    <div class="section-divider"></div>
+
+    <!-- ══════════════════════════════════════════════ QUICK REFERENCE -->
+    <section id="quickref">
+      <div class="quick-ref">
+        <h2>⚡ Quick Reference</h2>
+        <p class="quick-ref-sub">Drop this into a side monitor while you brainstorm. Bookmark it.</p>
+        <div class="qr-grid">
+          <div class="qr-col">
+            <h4>The Workflow</h4>
+            <div class="qr-item"><div class="bullet"></div><span>Identify <code>N</code> distinct buckets in the ticket</span></div>
+            <div class="qr-item"><div class="bullet"></div><span>Open <code>N+1</code> sessions; rename every tab</span></div>
+            <div class="qr-item"><div class="bullet"></div><span>Same starter prompt into every tab</span></div>
+            <div class="qr-item"><div class="bullet"></div><span>Round-robin through clarifying questions</span></div>
+            <div class="qr-item"><div class="bullet"></div><span>Ask for 3 solution shapes per session</span></div>
+            <div class="qr-item"><div class="bullet"></div><span>Pick a shape, ask for an HTML plan</span></div>
+            <div class="qr-item"><div class="bullet"></div><span>Stop when value drops</span></div>
+
+            <h4 style="margin-top:1.5rem">Anti-Patterns</h4>
+            <div class="qr-item"><div class="bullet"></div><span>Bundling 3 problems into 1 brainstorm</span></div>
+            <div class="qr-item"><div class="bullet"></div><span>Skipping the Socratic loop for speed</span></div>
+            <div class="qr-item"><div class="bullet"></div><span>Accepting time estimates as written</span></div>
+            <div class="qr-item"><div class="bullet"></div><span>Building a daily-alert system "just because"</span></div>
+            <div class="qr-item"><div class="bullet"></div><span>Skipping the runbook section in the plan</span></div>
+          </div>
+          <div class="qr-col">
+            <h4>Mental Models</h4>
+            <div class="qr-item"><div class="bullet"></div><span>One problem = one session = one context</span></div>
+            <div class="qr-item"><div class="bullet"></div><span>Generic seed → Socratic loop → plan</span></div>
+            <div class="qr-item"><div class="bullet"></div><span>Letter-pick replies (A / B / D-with-B-primary)</span></div>
+            <div class="qr-item"><div class="bullet"></div><span>Re-estimate every timeline for AI-paced work</span></div>
+            <div class="qr-item"><div class="bullet"></div><span>Plan = build doc + runbook + handoff</span></div>
+
+            <h4 style="margin-top:1.5rem">Maintenance Hierarchy</h4>
+            <div class="qr-item"><div class="bullet"></div><span>Fully automated → ✅ build it</span></div>
+            <div class="qr-item"><div class="bullet"></div><span>AI-maintainable + documented → ✅ build it</span></div>
+            <div class="qr-item"><div class="bullet"></div><span>Few alerts/week → ⚠️ build it carefully</span></div>
+            <div class="qr-item"><div class="bullet"></div><span>Daily triage required → ❌ don't build</span></div>
+            <div class="qr-item"><div class="bullet"></div><span>No runbook plan → ❌ don't build</span></div>
+
+            <h4 style="margin-top:1.5rem">When to Stop</h4>
+            <div class="qr-item"><div class="bullet"></div><span>You're guessing answers, not recalling them</span></div>
+            <div class="qr-item"><div class="bullet"></div><span>The AI is repeating itself</span></div>
+            <div class="qr-item"><div class="bullet"></div><span>Plans are concrete enough for the ticket author to react to</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════ FOOTER -->
+<footer class="footer">
+  <div class="footer-brand">Multi-Problem Brainstorming Playbook</div>
+  <p>From the live session walkthrough — three parallel Claude Code sessions, one mega-ticket, and the technique that turned a tangled IT problem into <span class="footer-accent">build-ready plans</span>.</p>
+  <p style="margin-top:.5rem; color: var(--gray-600); font-size:.8rem;">
+    Topics: Parallel Sessions · Socratic Refinement · Solution Shapes · Maintenance Trade-offs · AI as Thought Partner
+  </p>
+</footer>
+
+<script>
+  // Copy button on every prompt card
+  document.querySelectorAll('.prompt-card').forEach(card => {
+    const header = card.querySelector('.prompt-header');
+    const btn = document.createElement('button');
+    btn.className = 'copy-btn';
+    btn.textContent = 'Copy';
+    btn.onclick = () => {
+      const body = card.querySelector('.prompt-body').innerText;
+      navigator.clipboard.writeText(body).then(() => {
+        btn.textContent = 'Copied!';
+        setTimeout(() => btn.textContent = 'Copy', 2000);
+      });
+    };
+    header.appendChild(btn);
+  });
+
+  // Active section in TOC
+  const sections = document.querySelectorAll('section[id]');
+  const tocLinks = document.querySelectorAll('.toc-list a');
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        tocLinks.forEach(l => l.style.color = '');
+        const active = document.querySelector(`.toc-list a[href="#${entry.target.id}"]`);
+        if (active) active.style.color = 'var(--green-600)';
+      }
+    });
+  }, { threshold: 0.3 });
+  sections.forEach(s => observer.observe(s));
+</script>
+
+</body>
+</html>
